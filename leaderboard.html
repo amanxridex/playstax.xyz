@@ -245,7 +245,7 @@
                     <td class="rank-col">#${rank}</td>
                     <td class="name-col">${p.username.toUpperCase()}</td>
                     <td class="score-col">${p.total_points || 0}</td>
-                    <td class="reward-col" style="color: var(--primary); font-weight: 900;">${getReward(rank)}</td>
+                    <td class="reward-col" style="color: var(--primary); font-weight: 900;">${getReward(rank)}*</td>
                 `;
                 tableBody.appendChild(row);
             });
@@ -253,6 +253,14 @@
             if (data.length === 0) {
                 loadingMsg.style.display = 'block';
                 loadingMsg.innerText = "The stack is empty. Be the first to rule!";
+            } else {
+                // Add T&C link at the bottom of the table
+                const tcLink = document.createElement('div');
+                tcLink.style.textAlign = 'center';
+                tcLink.style.padding = '1.5rem';
+                tcLink.style.fontSize = '0.7rem';
+                tcLink.innerHTML = `<a href="terms.html" style="color: var(--primary); text-decoration: none; opacity: 0.6;">*Subject to Terms & Conditions</a>`;
+                tableBody.parentElement.appendChild(tcLink);
             }
         }
 
