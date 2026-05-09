@@ -436,22 +436,38 @@ function onFaceResults(results) {
     userCtx.shadowBlur = 15;
     userCtx.shadowColor = indicatorColor;
     
-    const lx = landmarks[159].x * userCanvas.width;
-    const ly = landmarks[159].y * userCanvas.height;
-    const rx = landmarks[386].x * userCanvas.width;
-    const ry = landmarks[386].y * userCanvas.height;
-    
-    userCtx.beginPath(); userCtx.arc(lx, ly, 30, 0, Math.PI * 2); userCtx.stroke();
-    userCtx.beginPath(); userCtx.arc(rx, ry, 30, 0, Math.PI * 2); userCtx.stroke();
-    
-    const nx = landmarks[1].x * userCanvas.width;
-    const ny = landmarks[1].y * userCanvas.height;
-    userCtx.beginPath();
-    userCtx.moveTo(nx - 20, ny); userCtx.lineTo(nx + 20, ny);
-    userCtx.moveTo(nx, ny - 20); userCtx.lineTo(nx, ny + 20);
-    userCtx.stroke();
-    
     userCtx.shadowBlur = 0; 
+
+    // --- NEW: 3D TECH CUBE FRAME ---
+    const faceTop = landmarks[10], faceBot = landmarks[152];
+    const faceLeft = landmarks[234], faceRight = landmarks[454];
+    
+    const faceWidth = Math.abs(faceRight.x - faceLeft.x) * userCanvas.width;
+    const faceHeight = Math.abs(faceBot.y - faceTop.y) * userCanvas.height;
+    const midX = landmarks[1].x * userCanvas.width;
+    const midY = landmarks[1].y * userCanvas.height;
+    
+    // Front Frame
+    const fw = faceWidth * 0.8, fh = faceHeight * 0.8;
+    userCtx.strokeStyle = "rgba(255, 107, 0, 0.8)";
+    userCtx.lineWidth = 2;
+    userCtx.strokeRect(midX - fw/2, midY - fh/2, fw, fh);
+    
+    // Back Frame (Perspective)
+    const bw = fw * 0.7, bh = fh * 0.7;
+    const offX = (midX - userCanvas.width/2) * 0.1;
+    const offY = (midY - userCanvas.height/2) * 0.1;
+    userCtx.strokeStyle = "rgba(255, 107, 0, 0.3)";
+    userCtx.strokeRect(midX - bw/2 + offX, midY - bh/2 + offY, bw, bh);
+    
+    // Connection Lines (Corner depth)
+    userCtx.beginPath();
+    userCtx.moveTo(midX - fw/2, midY - fh/2); userCtx.lineTo(midX - bw/2 + offX, midY - bh/2 + offY);
+    userCtx.moveTo(midX + fw/2, midY - fh/2); userCtx.lineTo(midX + bw/2 + offX, midY - bh/2 + offY);
+    userCtx.moveTo(midX - fw/2, midY + fh/2); userCtx.lineTo(midX - bw/2 + offX, midY + bh/2 + offY);
+    userCtx.moveTo(midX + fw/2, midY + fh/2); userCtx.lineTo(midX + bw/2 + offX, midY + bh/2 + offY);
+    userCtx.stroke();
+    // --------------------------------
 
     if (blinkFeedbackTimer > 0) {
         userCtx.save();
