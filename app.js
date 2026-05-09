@@ -295,31 +295,41 @@ function onFaceResults(results) {
     const landmarks = results.multiFaceLandmarks[0];
     if (!landmarks) return;
 
+    // Detect Eyes State
+    const leftEyeDist = Math.abs(landmarks[159].y - landmarks[145].y);
+    const rightEyeDist = Math.abs(landmarks[386].y - landmarks[374].y);
+    const eyesOpen = leftEyeDist > 0.016 || rightEyeDist > 0.016;
+
     // Draw Eye Markers
-    userCtx.strokeStyle = "#00ffc2";
-    userCtx.lineWidth = 2;
+    const indicatorColor = (eyesOpen && blinkFeedbackTimer === 0) ? "#00ffc2" : "#ff0000";
+    userCtx.strokeStyle = indicatorColor;
+    userCtx.lineWidth = 3;
     
     const leftEye = landmarks[159];
     const rightEye = landmarks[386];
     
-    // Convert normalized to pixel coords
     const lx = leftEye.x * userCanvas.width;
     const ly = leftEye.y * userCanvas.height;
     const rx = rightEye.x * userCanvas.width;
     const ry = rightEye.y * userCanvas.height;
     
     userCtx.beginPath();
-    userCtx.arc(lx, ly, 10, 0, Math.PI * 2);
+    userCtx.arc(lx, ly, 25, 0, Math.PI * 2); // Larger radius
     userCtx.stroke();
     userCtx.beginPath();
-    userCtx.arc(rx, ry, 10, 0, Math.PI * 2);
+    userCtx.arc(rx, ry, 25, 0, Math.PI * 2);
     userCtx.stroke();
 
     if (blinkFeedbackTimer > 0) {
-        userCtx.fillStyle = "#00ffc2";
-        userCtx.font = "bold 20px Outfit";
+        // Fix Mirrored Text: temporarily un-flip context to draw text normally
+        userCtx.save();
+        userCtx.scale(-1, 1); // Reverse the CSS scaleX(-1)
+        userCtx.fillStyle = "#ff0000";
+        userCtx.font = "bold 24px Outfit";
         userCtx.textAlign = "center";
-        userCtx.fillText("EYE BLINK DETECTED", userCanvas.width / 2, userCanvas.height - 40);
+        // Draw at negative X because of the scale(-1)
+        userCtx.fillText("EYE BLINK DETECTED", -userCanvas.width / 2, userCanvas.height - 40);
+        userCtx.restore();
         blinkFeedbackTimer--;
     }
 
@@ -328,12 +338,6 @@ function onFaceResults(results) {
     const nose = landmarks[1];
     rawHandX = (0.5 - nose.x) * 22; 
 
-    // Better Blink Detection
-    const leftEyeDist = Math.abs(landmarks[159].y - landmarks[145].y);
-    const rightEyeDist = Math.abs(landmarks[386].y - landmarks[374].y);
-    
-    const eyesOpen = leftEyeDist > 0.016 || rightEyeDist > 0.016;
-    
     if (!eyesOpen && eyesWereOpen) {
         lockAndDrop();
     }
