@@ -64,7 +64,7 @@ let smoothedHighestY = -4.5;
 // Timer State
 let blockTimer = 5.0; 
 let eyesWereOpen = true; 
-let blinkFeedbackTimer = 0; // Visual feedback for blink
+let blinkFeedbackTimer = 0; 
 
 // Three.js & Physics
 let scene, camera, renderer, world, physicsMaterial;
@@ -79,7 +79,7 @@ function init() {
         exitBtn.addEventListener('click', () => window.location.href = 'index.html');
         
         statusEl.classList.remove('hidden');
-        statusEl.innerText = "INITIALIZING FACE TRACKING...";
+        statusEl.innerText = "INITIALIZING CYBER-TRACKING...";
         initMediaPipe();
         
         setTimeout(() => {
@@ -189,7 +189,7 @@ function spawnCurrentBlock() {
         statusEl.innerText = "POWERUP: GOLD BLOCK (+5 PTS)";
     } else {
         currentBlockType = 'standard';
-        statusEl.innerText = "MOVE YOUR HEAD • BLINK TO DROP";
+        statusEl.innerText = "TARGET ACQUIRED • BLINK TO DROP";
     }
 
     const geo = new THREE.BoxGeometry(blockWidth, blockHeight, blockDepth);
@@ -212,7 +212,6 @@ function spawnCurrentBlock() {
     currentBlock.castShadow = true;
     currentBlock.receiveShadow = true;
     
-    // DYNAMIC DROP HEIGHT: 12 units offset for stability
     const dropHeight = Math.max(12, smoothedHighestY + 12);
     currentBlock.position.set(targetHandX, dropHeight, 0);
     scene.add(currentBlock);
@@ -227,7 +226,7 @@ function lockAndDrop() {
     
     timerBar.style.transform = `scaleX(0)`;
     timerText.innerText = "0.00s";
-    blinkFeedbackTimer = 30; // 30 frames of feedback
+    blinkFeedbackTimer = 30; 
 
     setTimeout(() => { if (currentBlock && !isGameOver) dropBlock(); }, 800);
 }
@@ -291,44 +290,61 @@ function initMediaPipe() {
 function onFaceResults(results) {
     userCtx.clearRect(0, 0, userCanvas.width, userCanvas.height);
     
+    // Draw Cyber Grid Overlay
+    userCtx.strokeStyle = "rgba(0, 255, 194, 0.05)";
+    userCtx.lineWidth = 1;
+    for(let i=0; i<userCanvas.width; i+=40) {
+        userCtx.beginPath(); userCtx.moveTo(i,0); userCtx.lineTo(i, userCanvas.height); userCtx.stroke();
+    }
+    for(let j=0; j<userCanvas.height; j+=40) {
+        userCtx.beginPath(); userCtx.moveTo(0,j); userCtx.lineTo(userCanvas.width, j); userCtx.stroke();
+    }
+
     if (isGameOver || !results.multiFaceLandmarks) return;
     const landmarks = results.multiFaceLandmarks[0];
     if (!landmarks) return;
 
-    // Detect Eyes State
-    const leftEyeDist = Math.abs(landmarks[159].y - landmarks[145].y);
-    const rightEyeDist = Math.abs(landmarks[386].y - landmarks[374].y);
-    const eyesOpen = leftEyeDist > 0.016 || rightEyeDist > 0.016;
+    // Relative Blink Detection (More Robust)
+    const leftTop = landmarks[159], leftBot = landmarks[145];
+    const rightTop = landmarks[386], rightBot = landmarks[374];
+    const leftDist = Math.abs(leftTop.y - leftBot.y);
+    const rightDist = Math.abs(rightTop.y - rightBot.y);
+    
+    // Adjusted threshold to 0.012 for better tolerance
+    const eyesOpen = leftDist > 0.012 || rightDist > 0.012;
 
-    // Draw Eye Markers
+    // Draw Eye Markers with Glow
     const indicatorColor = (eyesOpen && blinkFeedbackTimer === 0) ? "#00ffc2" : "#ff0000";
     userCtx.strokeStyle = indicatorColor;
     userCtx.lineWidth = 3;
+    userCtx.shadowBlur = 15;
+    userCtx.shadowColor = indicatorColor;
     
-    const leftEye = landmarks[159];
-    const rightEye = landmarks[386];
+    const lx = landmarks[159].x * userCanvas.width;
+    const ly = landmarks[159].y * userCanvas.height;
+    const rx = landmarks[386].x * userCanvas.width;
+    const ry = landmarks[386].y * userCanvas.height;
     
-    const lx = leftEye.x * userCanvas.width;
-    const ly = leftEye.y * userCanvas.height;
-    const rx = rightEye.x * userCanvas.width;
-    const ry = rightEye.y * userCanvas.height;
+    userCtx.beginPath(); userCtx.arc(lx, ly, 30, 0, Math.PI * 2); userCtx.stroke();
+    userCtx.beginPath(); userCtx.arc(rx, ry, 30, 0, Math.PI * 2); userCtx.stroke();
     
+    // Draw Crosshair on Nose
+    const nx = landmarks[1].x * userCanvas.width;
+    const ny = landmarks[1].y * userCanvas.height;
     userCtx.beginPath();
-    userCtx.arc(lx, ly, 25, 0, Math.PI * 2); // Larger radius
+    userCtx.moveTo(nx - 20, ny); userCtx.lineTo(nx + 20, ny);
+    userCtx.moveTo(nx, ny - 20); userCtx.lineTo(nx, ny + 20);
     userCtx.stroke();
-    userCtx.beginPath();
-    userCtx.arc(rx, ry, 25, 0, Math.PI * 2);
-    userCtx.stroke();
+    
+    userCtx.shadowBlur = 0; // Reset shadow
 
     if (blinkFeedbackTimer > 0) {
-        // Fix Mirrored Text: temporarily un-flip context to draw text normally
         userCtx.save();
-        userCtx.scale(-1, 1); // Reverse the CSS scaleX(-1)
+        userCtx.scale(-1, 1);
         userCtx.fillStyle = "#ff0000";
-        userCtx.font = "bold 24px Outfit";
+        userCtx.font = "bold 28px Outfit";
         userCtx.textAlign = "center";
-        // Draw at negative X because of the scale(-1)
-        userCtx.fillText("EYE BLINK DETECTED", -userCanvas.width / 2, userCanvas.height - 40);
+        userCtx.fillText("EYE BLINK DETECTED", -userCanvas.width / 2, userCanvas.height - 60);
         userCtx.restore();
         blinkFeedbackTimer--;
     }
@@ -380,7 +396,6 @@ function animate() {
 
     highestY = maxY + (blockHeight / 2);
     smoothedHighestY += (highestY - smoothedHighestY) * 0.05;
-
     towerLight.position.y = smoothedHighestY + 20;
     
     const cameraDist = 22 + (score * 0.5);
