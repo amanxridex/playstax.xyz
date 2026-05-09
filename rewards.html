@@ -35,6 +35,8 @@
             color: #fff;
             font-family: 'Outfit', sans-serif;
             overflow-x: hidden;
+            overflow-y: auto; /* Explicitly allow scrolling */
+            -webkit-overflow-scrolling: touch; /* Smooth scroll for iOS */
         }
 
         .scene {
@@ -43,8 +45,8 @@
             min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
-            padding: 2rem 1rem;
+            align-items: flex-start; /* Align to top to allow natural scrolling */
+            padding: 4rem 1rem;
             background: radial-gradient(circle at center, #1a0d05 0%, #0d0b0a 100%);
         }
 
