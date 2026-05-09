@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Stack</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Game Container -->
+    <div id="game-container">
+        <!-- User Side (Webcam) -->
+        <div id="user-view">
+            <video id="webcam" autoplay playsinline></video>
+            <canvas id="user-canvas"></canvas>
+            <div class="view-label">FACE TRACKING</div>
+        </div>
+        
+        <!-- Game Side (Canvas) -->
+        <div id="canvas-view">
+            <canvas id="game-canvas"></canvas>
+            
+            <!-- In-Game UI -->
+            <div id="game-score-panel" class="score-container hidden">
+                <span class="score-label">HEIGHT</span>
+                <span id="score">0</span>
+            </div>
+
+            <div id="timer-container">
+                <div id="timer-bar"></div>
+                <span id="timer-text">3.0s</span>
+            </div>
+
+            <div id="status-message" class="hidden">Loading AI Tracking...</div>
+
+            <div id="game-over-screen" class="hidden glass-panel">
+                <h2>TOWER COLLAPSED</h2>
+                <p>You reached a height of <span id="final-score">0</span> blocks!</p>
+                <div class="menu-actions">
+                    <button id="restart-btn" class="primary-btn">PLAY AGAIN</button>
+                    <button id="exit-btn" class="secondary-btn">MENU</button>
+                </div>
+            </div>
+
+            <div class="view-label">PLAYSTAX WORLD</div>
+        </div>
+    </div>
+
+    <!-- UI Overlay (For In-Game Feedback) -->
+    <div id="ui-layer">
+        <!-- Live Player Counter -->
+        <div id="live-counter">
+            <span class="live-dot"></span>
+            <span id="live-count">1,248 PLAYERS LIVE</span>
+        </div>
+
+        <div id="header">
+            <h1 class="logo">PlayStax<span>.xyz</span></h1>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="app.js"></script>
+</body>
+</html>

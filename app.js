@@ -1,0 +1,432 @@
+// --- Audio System (Procedural) ---
+let audioCtx = null;
+function playImpactSound(pitch = 1) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(150 * pitch, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.1);
+}
+
+function playPerfectSound() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.2);
+}
+
+// DOM Elements
+const videoElement = document.getElementById('webcam');
+const canvasElement = document.getElementById('game-canvas');
+const userCanvas = document.getElementById('user-canvas');
+const userCtx = userCanvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const statusEl = document.getElementById('status-message');
+const gameOverScreen = document.getElementById('game-over-screen');
+const finalScoreEl = document.getElementById('final-score');
+const restartBtn = document.getElementById('restart-btn');
+const exitBtn = document.getElementById('exit-btn');
+
+const gameScorePanel = document.getElementById('game-score-panel');
+const timerBar = document.getElementById('timer-bar');
+const timerText = document.getElementById('timer-text');
+
+// Game State
+let score = 0;
+let combo = 0;
+let isGameOver = false;
+let isLocked = false; 
+let currentBlock = null;
+let currentBlockType = 'standard'; 
+let shadowGuide = null; 
+let blocks = []; 
+const blockHeight = 1;
+let blockWidth = 3.0;
+let blockDepth = 3.0;
+let highestY = -4.5; 
+let smoothedHighestY = -4.5; 
+
+// Timer State
+let blockTimer = 5.0; 
+let eyesWereOpen = true; 
+let blinkFeedbackTimer = 0; // Visual feedback for blink
+
+// Three.js & Physics
+let scene, camera, renderer, world, physicsMaterial;
+let towerLight; 
+let rawHandX = 0, targetHandX = 0, handLerpFactor = 0.15; 
+
+function init() {
+    try {
+        initPhysics();
+        initThree();
+        restartBtn.addEventListener('click', restartGame);
+        exitBtn.addEventListener('click', () => window.location.href = 'index.html');
+        
+        statusEl.classList.remove('hidden');
+        statusEl.innerText = "INITIALIZING FACE TRACKING...";
+        initMediaPipe();
+        
+        setTimeout(() => {
+            gameScorePanel.classList.remove('hidden');
+            spawnCurrentBlock();
+        }, 3000);
+
+        animate();
+    } catch (e) {
+        statusEl.innerText = `Init Error: ${e.message}`;
+        statusEl.classList.remove('hidden');
+    }
+}
+
+function initPhysics() {
+    world = new CANNON.World();
+    world.gravity.set(0, -20, 0);
+    world.broadphase = new CANNON.NaiveBroadphase();
+    world.solver.iterations = 5; 
+    physicsMaterial = new CANNON.Material('blockMaterial');
+    const contactMaterial = new CANNON.ContactMaterial(physicsMaterial, physicsMaterial, {
+        friction: 0.5, restitution: 0.1
+    });
+    world.addContactMaterial(contactMaterial);
+
+    const baseBody = new CANNON.Body({ mass: 0, material: physicsMaterial });
+    baseBody.addShape(new CANNON.Box(new CANNON.Vec3(6, 0.5, 6)));
+    baseBody.position.set(0, -5, 0);
+    world.addBody(baseBody);
+}
+
+function initThree() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050505);
+    scene.fog = new THREE.Fog(0x050505, 20, 100);
+
+    const container = document.getElementById('canvas-view');
+    const width = container.clientWidth || window.innerWidth / 2;
+    const height = container.clientHeight || window.innerHeight;
+
+    camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
+    camera.position.set(22, 22, 22); 
+    
+    renderer = new THREE.WebGLRenderer({ canvas: canvasElement, alpha: true, antialias: false });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+    const hemiLight = new THREE.HemisphereLight(0x00ffc2, 0xff00ff, 0.3);
+    scene.add(hemiLight);
+
+    towerLight = new THREE.PointLight(0xffffff, 1, 80);
+    towerLight.position.set(10, 20, 10);
+    towerLight.castShadow = true;
+    towerLight.shadow.mapSize.width = 1024;
+    towerLight.shadow.mapSize.height = 1024;
+    scene.add(towerLight);
+
+    const grid = new THREE.GridHelper(100, 40, 0x00ffc2, 0x111111);
+    grid.position.y = -5.01;
+    scene.add(grid);
+
+    const baseMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(10, 1, 10),
+        new THREE.MeshStandardMaterial({ 
+            color: 0xffffff, 
+            roughness: 0.1, 
+            metalness: 0.5,
+            emissive: 0xffffff,
+            emissiveIntensity: 0.1
+        })
+    );
+    baseMesh.position.set(0, -5, 0);
+    baseMesh.receiveShadow = true;
+    scene.add(baseMesh);
+
+    shadowGuide = new THREE.Mesh(
+        new THREE.RingGeometry(0, blockWidth / 2, 32),
+        new THREE.MeshBasicMaterial({ color: 0x00FFC2, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+    );
+    shadowGuide.rotation.x = -Math.PI / 2;
+    scene.add(shadowGuide);
+
+    window.addEventListener('resize', onWindowResize);
+    onWindowResize();
+}
+
+function spawnCurrentBlock() {
+    if (isGameOver) return;
+    isLocked = false;
+    blockTimer = 5.0; 
+    eyesWereOpen = false; 
+
+    timerBar.style.transform = `scaleX(1)`;
+    timerText.innerText = "5.00s";
+    timerText.style.color = "var(--primary)";
+    timerBar.style.background = "var(--primary)";
+
+    const rand = Math.random();
+    if (score > 5 && rand < 0.15) {
+        currentBlockType = 'sticky';
+        statusEl.innerText = "POWERUP: STICKY BLOCK!";
+    } else if (score > 10 && rand < 0.25) {
+        currentBlockType = 'gold';
+        statusEl.innerText = "POWERUP: GOLD BLOCK (+5 PTS)";
+    } else {
+        currentBlockType = 'standard';
+        statusEl.innerText = "MOVE YOUR HEAD • BLINK TO DROP";
+    }
+
+    const geo = new THREE.BoxGeometry(blockWidth, blockHeight, blockDepth);
+    let hue = (score * 30) % 360;
+    let color = new THREE.Color(`hsl(${hue}, 70%, 50%)`);
+    if (currentBlockType === 'sticky') color = new THREE.Color(0x00ff00);
+    if (currentBlockType === 'gold') color = new THREE.Color(0xffd700);
+
+    const mat = new THREE.MeshStandardMaterial({ 
+        color: color, 
+        roughness: 0.1, 
+        metalness: 0.5,
+        emissive: color,
+        emissiveIntensity: 0.15,
+        transparent: true, 
+        opacity: 0.9 
+    });
+    
+    currentBlock = new THREE.Mesh(geo, mat);
+    currentBlock.castShadow = true;
+    currentBlock.receiveShadow = true;
+    
+    // DYNAMIC DROP HEIGHT: 12 units offset for stability
+    const dropHeight = Math.max(12, smoothedHighestY + 12);
+    currentBlock.position.set(targetHandX, dropHeight, 0);
+    scene.add(currentBlock);
+}
+
+function lockAndDrop() {
+    if (!currentBlock || isLocked || isGameOver) return;
+    isLocked = true;
+    statusEl.innerText = "LOCKED!";
+    currentBlock.material.emissive.setHex(0xffffff); 
+    currentBlock.material.emissiveIntensity = 1.0;
+    
+    timerBar.style.transform = `scaleX(0)`;
+    timerText.innerText = "0.00s";
+    blinkFeedbackTimer = 30; // 30 frames of feedback
+
+    setTimeout(() => { if (currentBlock && !isGameOver) dropBlock(); }, 800);
+}
+
+function dropBlock() {
+    if (!currentBlock) return;
+    
+    currentBlock.material.opacity = 1;
+    currentBlock.material.transparent = false;
+    currentBlock.material.emissiveIntensity = 0.15;
+
+    const lastBlock = blocks.length > 0 ? blocks[blocks.length - 1] : { body: { position: { x: 0 } } };
+    const distFromCenter = Math.abs(currentBlock.position.x - lastBlock.body.position.x);
+    let isPerfect = distFromCenter < 0.3;
+
+    if (isPerfect) {
+        combo++;
+        playPerfectSound();
+        statusEl.innerText = `PERFECT! COMBO x${combo}`;
+        currentBlock.scale.set(1.1, 1, 1.1); 
+    } else {
+        combo = 0;
+        playImpactSound(1 + score * 0.05);
+    }
+
+    const mass = currentBlockType === 'sticky' ? 5 : 1.5;
+    const body = new CANNON.Body({ mass, material: physicsMaterial });
+    body.addShape(new CANNON.Box(new CANNON.Vec3(blockWidth/2, blockHeight/2, blockDepth/2)));
+    body.position.copy(currentBlock.position);
+    
+    world.addBody(body);
+    blocks.push({ mesh: currentBlock, body: body });
+    
+    score = blocks.length;
+    scoreEl.innerText = score;
+
+    let hue = (score * 30) % 360;
+    if (currentBlockType === 'sticky') currentBlock.material.color.setHex(0x00ff00);
+    else if (currentBlockType === 'gold') currentBlock.material.color.setHex(0xffd700);
+    else {
+        currentBlock.material.color.setHSL(hue / 360, 0.7, 0.5);
+        currentBlock.material.emissive.setHSL(hue / 360, 0.7, 0.5);
+    }
+
+    currentBlock = null;
+    setTimeout(() => { if(!isGameOver) spawnCurrentBlock(); }, 600);
+}
+
+function initMediaPipe() {
+    const faceMesh = new FaceMesh({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+    });
+    faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: false, minDetectionConfidence: 0.4, minTrackingConfidence: 0.4 });
+    faceMesh.onResults(onFaceResults);
+    new Camera(videoElement, {
+        onFrame: async () => { await faceMesh.send({image: videoElement}); },
+        width: 320, height: 240
+    }).start();
+}
+
+function onFaceResults(results) {
+    userCtx.clearRect(0, 0, userCanvas.width, userCanvas.height);
+    
+    if (isGameOver || !results.multiFaceLandmarks) return;
+    const landmarks = results.multiFaceLandmarks[0];
+    if (!landmarks) return;
+
+    // Draw Eye Markers
+    userCtx.strokeStyle = "#00ffc2";
+    userCtx.lineWidth = 2;
+    
+    const leftEye = landmarks[159];
+    const rightEye = landmarks[386];
+    
+    // Convert normalized to pixel coords
+    const lx = leftEye.x * userCanvas.width;
+    const ly = leftEye.y * userCanvas.height;
+    const rx = rightEye.x * userCanvas.width;
+    const ry = rightEye.y * userCanvas.height;
+    
+    userCtx.beginPath();
+    userCtx.arc(lx, ly, 10, 0, Math.PI * 2);
+    userCtx.stroke();
+    userCtx.beginPath();
+    userCtx.arc(rx, ry, 10, 0, Math.PI * 2);
+    userCtx.stroke();
+
+    if (blinkFeedbackTimer > 0) {
+        userCtx.fillStyle = "#00ffc2";
+        userCtx.font = "bold 20px Outfit";
+        userCtx.textAlign = "center";
+        userCtx.fillText("EYE BLINK DETECTED", userCanvas.width / 2, userCanvas.height - 40);
+        blinkFeedbackTimer--;
+    }
+
+    if (isLocked) return;
+
+    const nose = landmarks[1];
+    rawHandX = (0.5 - nose.x) * 22; 
+
+    // Better Blink Detection
+    const leftEyeDist = Math.abs(landmarks[159].y - landmarks[145].y);
+    const rightEyeDist = Math.abs(landmarks[386].y - landmarks[374].y);
+    
+    const eyesOpen = leftEyeDist > 0.016 || rightEyeDist > 0.016;
+    
+    if (!eyesOpen && eyesWereOpen) {
+        lockAndDrop();
+    }
+    eyesWereOpen = eyesOpen;
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    if (isGameOver) return;
+    const dt = 1/60;
+    world.step(dt);
+
+    if (currentBlock && !isLocked) {
+        blockTimer -= dt;
+        if (blockTimer <= 0) { blockTimer = 0; lockAndDrop(); }
+        timerBar.style.transform = `scaleX(${blockTimer / 5})`; 
+        timerText.innerText = blockTimer.toFixed(2) + "s";
+        if (blockTimer < 1.5) { 
+            timerText.style.color = "#ff0000";
+            timerBar.style.background = "#ff0000";
+        }
+    }
+
+    if (!isLocked) targetHandX += (rawHandX - targetHandX) * handLerpFactor;
+
+    if (currentBlock) {
+        if (!isLocked) currentBlock.position.x = targetHandX;
+        else currentBlock.position.x += (Math.random() - 0.5) * 0.03;
+        shadowGuide.position.x = currentBlock.position.x;
+        shadowGuide.position.y = highestY + 0.51; 
+    }
+
+    let maxY = -5;
+    blocks.forEach(b => {
+        b.mesh.position.copy(b.body.position);
+        b.mesh.quaternion.copy(b.body.quaternion);
+        if (b.body.position.y > maxY && Math.abs(b.body.velocity.y) < 0.1) maxY = b.body.position.y;
+        if (b.body.position.y < -15 && !isGameOver) triggerGameOver();
+    });
+
+    highestY = maxY + (blockHeight / 2);
+    smoothedHighestY += (highestY - smoothedHighestY) * 0.05;
+
+    towerLight.position.y = smoothedHighestY + 20;
+    
+    const cameraDist = 22 + (score * 0.5);
+    camera.position.x += (cameraDist - camera.position.x) * 0.05;
+    camera.position.z += (cameraDist - camera.position.z) * 0.05;
+    camera.position.y += ((smoothedHighestY + 20) - camera.position.y) * 0.05;
+    
+    camera.lookAt(0, smoothedHighestY - 2, 0);
+    renderer.render(scene, camera);
+}
+
+function triggerGameOver() {
+    if (isGameOver) return;
+    isGameOver = true;
+    gameOverScreen.classList.remove('hidden');
+    gameScorePanel.classList.add('hidden');
+    finalScoreEl.innerText = score;
+    
+    const played = parseInt(localStorage.getItem('ps_games_played') || 0) + 1;
+    const totalPoints = parseInt(localStorage.getItem('ps_total_points') || 0) + score;
+    const highScore = Math.max(parseInt(localStorage.getItem('ps_high_score') || 0), score);
+    
+    localStorage.setItem('ps_games_played', played);
+    localStorage.setItem('ps_total_points', totalPoints);
+    localStorage.setItem('ps_high_score', highScore);
+}
+
+function restartGame() {
+    blocks.forEach(b => { world.remove(b.body); scene.remove(b.mesh); });
+    blocks = [];
+    if (currentBlock) scene.remove(currentBlock);
+    score = 0; combo = 0; scoreEl.innerText = "0";
+    highestY = -4.5; smoothedHighestY = -4.5;
+    isGameOver = false; isLocked = false;
+    gameOverScreen.classList.add('hidden');
+    gameScorePanel.classList.remove('hidden');
+    spawnCurrentBlock();
+}
+
+function onWindowResize() {
+    const container = document.getElementById('canvas-view');
+    const userContainer = document.getElementById('user-view');
+    if (!container || !userContainer) return;
+
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+
+    userCanvas.width = userContainer.clientWidth;
+    userCanvas.height = userContainer.clientHeight;
+}
+
+window.onload = init;
