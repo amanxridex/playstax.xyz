@@ -219,12 +219,115 @@
             from { transform: translate(0, 0); }
             to { transform: translate(10%, 10%); }
         }
+        .top-nav {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .nav-pill {
+            background: rgba(26, 13, 5, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 107, 0, 0.15);
+            padding: 0.8rem 1.5rem;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .nav-pill.center {
+            border-color: rgba(255, 107, 0, 0.4);
+            background: rgba(255, 107, 0, 0.05);
+        }
+
+        .pill-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        .pill-label {
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 800;
+        }
+
+        .pill-value {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        #logout-btn {
+            background: none;
+            border: none;
+            color: #ff0055;
+            font-size: 0.6rem;
+            cursor: pointer;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-left: 5px;
+        }
+
+        @media (max-width: 800px) {
+            .top-nav { flex-direction: column; gap: 10px; top: 1rem; }
+            .nav-pill { width: 100%; justify-content: center; }
+        }
     </style>
 </head>
 <body>
     <div class="bg-blobs">
         <div class="blob" style="width: 400px; height: 400px; top: -100px; left: -100px;"></div>
         <div class="blob" style="width: 300px; height: 300px; bottom: -100px; right: -100px; background: #e65100;"></div>
+    </div>
+
+    <div class="top-nav">
+        <!-- Left Pill: Live Users -->
+        <div class="nav-pill">
+            <span class="pill-dot"></span>
+            <div style="text-align: left;">
+                <span class="pill-label">Live Users</span>
+                <div class="pill-value" id="live-users-count">1,248</div>
+            </div>
+        </div>
+
+        <!-- Center Pill: Welcome Message -->
+        <div class="nav-pill center" id="welcome-pill">
+            <div style="text-align: center;">
+                <span class="pill-label">Commander</span>
+                <div class="pill-value" id="welcome-msg">GUEST ACCESS</div>
+            </div>
+            <button id="logout-btn" class="hidden">LOGOUT</button>
+        </div>
+
+        <!-- Right Pill: Total Players -->
+        <div class="nav-pill">
+            <div style="text-align: right;">
+                <span class="pill-label">Registered</span>
+                <div class="pill-value" id="total-players-count">--</div>
+            </div>
+            <i style="color: var(--primary); font-size: 1.2rem;">⚡</i>
+        </div>
     </div>
 
     <div class="landing-container">
@@ -241,15 +344,6 @@
                 <p id="auth-msg" style="margin-top: 1rem; font-size: 0.7rem; color: #ff0055; min-height: 1rem;"></p>
                 <button id="cancel-auth" style="background: none; border: none; color: rgba(255,255,255,0.3); font-size: 0.6rem; cursor: pointer; margin-top: 1rem;">CANCEL</button>
             </div>
-        </div>
-
-        <div id="logged-in-profile" class="hidden" style="margin-bottom: 2rem; display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.05); padding: 10px 20px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);">
-            <div style="width: 35px; height: 35px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #000;" id="user-initial">A</div>
-            <div style="text-align: left;">
-                <p style="font-size: 0.6rem; color: rgba(255,255,255,0.4); margin: 0;">Logged in as</p>
-                <h4 id="display-username" style="margin: 0; color: #fff; font-size: 0.9rem;">Player</h4>
-            </div>
-            <button id="logout-btn" style="background: none; border: none; color: #ff0055; font-size: 0.6rem; cursor: pointer; margin-left: 10px;">LOGOUT</button>
         </div>
 
         <h1 class="hero-logo">PlayStax<span>.xyz</span></h1>
@@ -293,18 +387,28 @@
         const authPass = document.getElementById('auth-pass');
         const authMsg = document.getElementById('auth-msg');
 
-        const loggedInProfile = document.getElementById('logged-in-profile');
-        const displayUsername = document.getElementById('display-username');
-        const userInitial = document.getElementById('user-initial');
+        const welcomeMsg = document.getElementById('welcome-msg');
         const logoutBtn = document.getElementById('logout-btn');
+        const liveUsersCount = document.getElementById('live-users-count');
+        const totalPlayersCount = document.getElementById('total-players-count');
+
+        // Randomize live users for effect
+        setInterval(() => {
+            const base = 1240;
+            const rand = Math.floor(Math.random() * 20);
+            liveUsersCount.innerText = (base + rand).toLocaleString();
+        }, 3000);
 
         // Check Login State
         const checkLogin = async () => {
+            // Fetch total players
+            const { count } = await supabase.from('players').select('*', { count: 'exact', head: true });
+            if (count) totalPlayersCount.innerText = count.toLocaleString();
+
             const savedUser = localStorage.getItem('ps_username');
             if (savedUser) {
-                loggedInProfile.classList.remove('hidden');
-                displayUsername.innerText = savedUser;
-                userInitial.innerText = savedUser.charAt(0).toUpperCase();
+                welcomeMsg.innerText = `HI, ${savedUser.toUpperCase()}`;
+                logoutBtn.classList.remove('hidden');
                 
                 // Fetch stats and rank
                 const { data } = await supabase.from('players').select('*').eq('username', savedUser).single();
@@ -312,16 +416,17 @@
                     document.getElementById('user-games').innerText = data.games_played || 0;
                     document.getElementById('user-points').innerText = data.total_points || 0;
                     
-                    // Calculate Rank: Count how many players have more total_points
-                    const { count } = await supabase
+                    // Calculate Rank
+                    const { count: rankCount } = await supabase
                         .from('players')
                         .select('*', { count: 'exact', head: true })
                         .gt('total_points', data.total_points);
                     
-                    document.getElementById('user-rank').innerText = `#${(count || 0) + 1}`;
+                    document.getElementById('user-rank').innerText = `#${(rankCount || 0) + 1}`;
                 }
             } else {
-                loggedInProfile.classList.add('hidden');
+                welcomeMsg.innerText = "GUEST ACCESS";
+                logoutBtn.classList.add('hidden');
             }
         };
 
@@ -339,12 +444,7 @@
 
             authMsg.innerText = "VERIFYING...";
             
-            // Check if user exists
-            const { data: existingUser, error: fetchError } = await supabase
-                .from('players')
-                .select('*')
-                .eq('username', user)
-                .single();
+            const { data: existingUser } = await supabase.from('players').select('*').eq('username', user).single();
 
             if (existingUser) {
                 if (existingUser.password === pass) {
@@ -354,7 +454,6 @@
                     authMsg.innerText = "INCORRECT PASSWORD";
                 }
             } else {
-                // Create New User
                 const { error: insertError } = await supabase
                     .from('players')
                     .insert([{ username: user, password: pass, total_points: 0, high_score: 0, games_played: 0 }]);
