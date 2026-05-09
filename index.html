@@ -257,46 +257,56 @@
 
         @media (max-width: 900px) {
             .top-nav { 
-                top: 0.5rem;
+                top: 1rem;
                 flex-direction: row; 
-                flex-wrap: wrap;
                 justify-content: center;
                 gap: 5px; 
-                width: 98%;
+                width: 95%;
+                flex-wrap: nowrap;
             }
             .nav-pill { 
-                padding: 0.4rem 0.8rem; 
-                gap: 5px;
-                border-radius: 12px;
+                padding: 0.5rem 0.6rem; 
+                gap: 4px;
+                border-radius: 15px;
+                flex: 1;
+                min-width: 0;
             }
-            .pill-label { font-size: 0.45rem; letter-spacing: 1px; }
-            .pill-value { font-size: 0.65rem; }
-            .nav-pill.center { order: -1; width: 100%; margin-bottom: 5px; }
-
-            .main-grid { grid-template-columns: 1fr; gap: 2rem; margin-top: 8rem; }
-            .left-side { text-align: center; align-items: center; }
-            .hero-logo { font-size: 3rem; letter-spacing: -2px; margin-bottom: 0.1rem; }
-            .hero-subtitle { margin-bottom: 2rem; font-size: 0.6rem; letter-spacing: 3px; }
+            .pill-label { font-size: 0.4rem; letter-spacing: 0.5px; white-space: nowrap; }
+            .pill-value { font-size: 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             
-            .stats-grid { gap: 0.5rem; }
-            .stat-card { padding: 0.8rem; border-radius: 15px; }
-            .stat-value { font-size: 1.4rem; }
+            .main-grid { 
+                grid-template-columns: 1fr; 
+                gap: 1rem; 
+                margin-top: 5rem;
+                height: calc(100vh - 8rem);
+                display: flex;
+                flex-direction: column;
+                justify-content: space-around;
+            }
+            
+            .left-side { text-align: center; align-items: center; }
+            .hero-logo { font-size: 2.8rem; margin-bottom: 0; }
+            .hero-subtitle { margin-bottom: 1rem; font-size: 0.55rem; }
+            
+            .stats-grid { gap: 0.4rem; margin-bottom: 0.5rem; }
+            .stat-card { padding: 0.6rem; border-radius: 12px; }
+            .stat-value { font-size: 1.2rem; }
             .stat-label { font-size: 0.45rem; }
             
-            .reward-banner { padding: 1.5rem 1rem; border-radius: 20px; }
-            .reward-banner p span { font-size: 1.2rem; }
+            .reward-banner { padding: 1rem; border-radius: 15px; margin-bottom: 0.5rem; }
+            .reward-banner p span { font-size: 1.1rem; }
             
-            .btn-play { padding: 1.2rem; font-size: 1rem; border-radius: 15px; }
-            .btn-secondary { padding: 1rem; font-size: 0.75rem; border-radius: 15px; }
+            .btn-play { padding: 1rem; font-size: 0.9rem; border-radius: 15px; }
+            .btn-secondary { padding: 0.8rem; font-size: 0.7rem; border-radius: 15px; }
             
             .landing-container { 
                 padding: 1rem; 
-                padding-top: 10rem;
-                height: 100vh; 
-                overflow-y: auto; 
+                height: 100vh;
+                width: 100vw;
+                overflow: hidden;
                 display: flex;
                 flex-direction: column;
-                justify-content: flex-start;
+                justify-content: center;
             }
         }
 
@@ -374,10 +384,7 @@
             margin-left: 5px;
         }
 
-        @media (max-width: 800px) {
-            .top-nav { flex-direction: column; gap: 10px; top: 1rem; }
-            .nav-pill { width: 100%; justify-content: center; }
-        }
+
     </style>
 </head>
 <body>
@@ -390,28 +397,28 @@
         <!-- Left Pill: Live Users -->
         <div class="nav-pill">
             <span class="pill-dot"></span>
-            <div style="text-align: left;">
-                <span class="pill-label">Live Users</span>
-                <div class="pill-value" id="live-users-count">1,248</div>
+            <div style="text-align: left; overflow: hidden;">
+                <span class="pill-label">Live</span>
+                <div class="pill-value" id="live-users-count">--</div>
             </div>
         </div>
 
         <!-- Center Pill: Welcome Message -->
         <div class="nav-pill center" id="welcome-pill">
-            <div style="text-align: center;">
-                <span class="pill-label">Commander</span>
-                <div class="pill-value" id="welcome-msg">GUEST ACCESS</div>
+            <div style="text-align: center; overflow: hidden;">
+                <span class="pill-label" id="rank-prefix">Player</span>
+                <div class="pill-value" id="welcome-msg">GUEST</div>
             </div>
-            <button id="logout-btn" class="hidden">LOGOUT</button>
+            <button id="logout-btn" class="hidden" style="background: none; border: none; color: #ff0055; font-size: 0.6rem; cursor: pointer; font-weight: 800; letter-spacing: 1px; margin-left: 5px;">X</button>
         </div>
 
         <!-- Right Pill: Total Players -->
         <div class="nav-pill">
-            <div style="text-align: right;">
+            <div style="text-align: right; overflow: hidden;">
                 <span class="pill-label">Registered</span>
                 <div class="pill-value" id="total-players-count">--</div>
             </div>
-            <i style="color: var(--primary); font-size: 1.2rem;">⚡</i>
+            <i style="color: var(--primary); font-size: 0.8rem;">⚡</i>
         </div>
     </div>
 
@@ -457,8 +464,8 @@
             <div class="right-side">
                 <a href="rewards.html" class="reward-banner">
                     <span class="reward-tag">PRIZE POOL</span>
-                    <p>REWARDS FOR YOU ARE WAITING! <span>NUMBER ONE GETS 1 LAKH!</span></p>
-                    <span class="reward-link">FOR MORE CLICK ME →</span>
+                    <p>SEASON ONE REWARDS <span>WIN ₹1,00,000</span></p>
+                    <span class="reward-link">CLICK FOR INFO →</span>
                 </a>
 
                 <div class="main-actions">
@@ -485,12 +492,27 @@
         const liveUsersCount = document.getElementById('live-users-count');
         const totalPlayersCount = document.getElementById('total-players-count');
 
-        // Randomize live users for effect
-        setInterval(() => {
-            const base = 1240;
-            const rand = Math.floor(Math.random() * 20);
-            liveUsersCount.innerText = (base + rand).toLocaleString();
-        }, 3000);
+        // Heartbeat & Live Count Logic
+        const updateHeartbeat = async () => {
+            const savedUser = localStorage.getItem('ps_username');
+            if (savedUser) {
+                // Update last_active timestamp
+                await supabase.from('players').update({ last_active: new Date().toISOString() }).eq('username', savedUser);
+            }
+            
+            // Get count of players active in the last 2 minutes
+            const threshold = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+            const { count } = await supabase
+                .from('players')
+                .select('*', { count: 'exact', head: true })
+                .gt('last_active', threshold);
+            
+            if (count !== null) liveUsersCount.innerText = count.toLocaleString();
+        };
+
+        // Run heartbeat immediately and then every 30 seconds
+        updateHeartbeat();
+        setInterval(updateHeartbeat, 30000);
 
         // Check Login State
         const checkLogin = async () => {
