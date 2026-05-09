@@ -73,8 +73,8 @@ let currentBlockType = 'standard';
 let shadowGuide = null; 
 let blocks = []; 
 const blockHeight = 1;
-let blockWidth = 4.0;
-let blockDepth = 4.0;
+let blockWidth = 5.0;
+let blockDepth = 5.0;
 let highestY = -4.5; 
 let smoothedHighestY = -4.5; 
 
@@ -126,7 +126,10 @@ function initPhysics() {
     world.solver.iterations = 20; 
     physicsMaterial = new CANNON.Material('blockMaterial');
     const contactMaterial = new CANNON.ContactMaterial(physicsMaterial, physicsMaterial, {
-        friction: 1.0, restitution: 0.0
+        friction: 1.0, 
+        restitution: 0.0,
+        contactEquationStiffness: 1e8, // Ultra-rigid
+        contactEquationRelaxation: 3
     });
     world.addContactMaterial(contactMaterial);
 
@@ -213,10 +216,10 @@ function spawnCurrentBlock() {
     timerBar.style.background = "var(--primary)";
 
     const rand = Math.random();
-    if (score > 5 && rand < 0.15) {
+    if (score > 3 && rand < 0.2) {
         currentBlockType = 'sticky';
         notify("🔥 POWERUP: STICKY BLOCK!", "powerup");
-    } else if (score > 10 && rand < 0.2) {
+    } else if (score > 5 && rand < 0.25) {
         currentBlockType = 'gold';
         notify("💰 POWERUP: GOLD (+10 PTS)", "powerup");
     } else {
@@ -224,7 +227,7 @@ function spawnCurrentBlock() {
         
         // Milestone Messages
         if (score > 0 && score % 10 === 0) {
-            notify(`LEVEL ${score/10} REACHED!`, "milestone");
+            notify(`LEVEL ${Math.floor(score/10)} REACHED!`, "milestone");
         }
         statusEl.innerText = "TARGET ACQUIRED • BLINK TO DROP";
     }
@@ -241,15 +244,20 @@ function spawnCurrentBlock() {
     const geo = new THREE.BoxGeometry(blockWidth, blockHeight, blockDepth);
     let hue = (score * 15 + 20) % 360; 
     let color = new THREE.Color(`hsl(${hue}, 80%, 50%)`);
+    let emissiveIntensity = 0.15;
+
     if (currentBlockType === 'sticky') color = new THREE.Color(0xff4500); 
-    if (currentBlockType === 'gold') color = new THREE.Color(0xffd700);
+    if (currentBlockType === 'gold') {
+        color = new THREE.Color(0xffd700);
+        emissiveIntensity = 1.0; // Godly glow
+    }
 
     const mat = new THREE.MeshStandardMaterial({ 
         color: color, 
         roughness: 0.1, 
-        metalness: 0.5,
+        metalness: 0.8,
         emissive: color,
-        emissiveIntensity: 0.15,
+        emissiveIntensity: emissiveIntensity,
         transparent: true, 
         opacity: 0.9 
     });
@@ -320,9 +328,9 @@ function dropBlock() {
     world.addBody(body);
     blocks.push({ mesh: currentBlock, body: body });
     
-    // Gold block score bonus
+    // CORRECTED SCORE LOGIC: Constant increment + bonuses
+    score += 1;
     if (currentBlockType === 'gold') score += 10;
-    else score = blocks.length;
     
     scoreEl.innerText = score;
 
