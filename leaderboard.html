@@ -13,7 +13,7 @@
             --secondary: #ff00ff;
             --bg: #050505;
             --card-bg: rgba(255, 255, 255, 0.03);
-            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.05);
         }
 
         * {
@@ -27,146 +27,104 @@
             background: var(--bg);
             color: #fff;
             min-height: 100vh;
-            overflow-x: hidden;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 2rem 1rem;
+            padding: 4rem 1rem;
         }
 
-        /* Background Glows */
         .glow {
             position: fixed;
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(0, 255, 194, 0.1) 0%, transparent 70%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 255, 194, 0.05) 0%, transparent 70%);
             z-index: -1;
-            filter: blur(60px);
+            filter: blur(80px);
         }
 
-        /* Header section */
         .header {
             text-align: center;
-            margin-bottom: 3rem;
-            animation: fadeInDown 0.8s ease-out;
+            margin-bottom: 4rem;
         }
 
         .header h1 {
-            font-size: 3rem;
+            font-size: 3.5rem;
             font-weight: 900;
             letter-spacing: -2px;
-            background: linear-gradient(to right, #fff, var(--primary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
         }
+
+        .header h1 span { color: var(--primary); }
 
         .header p {
-            color: rgba(255,255,255,0.4);
-            font-size: 0.9rem;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.8rem;
             text-transform: uppercase;
-            letter-spacing: 4px;
-            margin-top: 0.5rem;
+            letter-spacing: 5px;
         }
 
-        /* Leaderboard Container */
-        .leaderboard-card {
+        /* Leaderboard Table Styles */
+        .table-container {
             width: 100%;
-            max-width: 600px;
+            max-width: 800px;
             background: var(--card-bg);
-            backdrop-filter: blur(20px);
+            backdrop-filter: blur(30px);
             border: 1px solid var(--glass-border);
-            border-radius: 40px;
-            padding: 2rem;
-            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
-            animation: fadeInUp 0.8s ease-out;
+            border-radius: 30px;
+            padding: 1rem;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+            overflow: hidden;
         }
 
-        /* Podium (Top 3) */
-        .podium {
-            display: flex;
-            justify-content: center;
-            align-items: flex-end;
-            gap: 1rem;
-            margin-bottom: 3rem;
-            padding-bottom: 2rem;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
             border-bottom: 1px solid var(--glass-border);
         }
 
-        .podium-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            transition: transform 0.3s ease;
+        th {
+            padding: 1.5rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.4);
+            font-weight: 400;
         }
 
-        .podium-item:hover { transform: translateY(-5px); }
-
-        .rank-circle {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-            position: relative;
+        td {
+            padding: 1.2rem 1.5rem;
+            font-size: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
         }
 
-        .rank-circle::after {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            border-radius: 50%;
-            z-index: -1;
-            opacity: 0.3;
-        }
+        tr:last-child td { border-bottom: none; }
 
-        .rank-1 .rank-circle { background: #ffd700; color: #000; box-shadow: 0 0 30px rgba(255, 215, 0, 0.4); }
-        .rank-2 .rank-circle { background: #c0c0c0; color: #000; }
-        .rank-3 .rank-circle { background: #cd7f32; color: #000; }
+        /* Row Styles */
+        .rank-col { width: 80px; font-weight: 900; color: rgba(255,255,255,0.2); }
+        .name-col { font-weight: 400; }
+        .score-col { text-align: right; font-weight: 900; color: var(--primary); }
 
-        .podium-name { font-weight: 900; font-size: 1rem; margin-bottom: 0.2rem; }
-        .podium-score { color: var(--primary); font-weight: 900; font-size: 1.2rem; }
+        /* Highlighting Top Ranks */
+        tr.top-1 .rank-col { color: #ffd700; }
+        tr.top-1 .name-col { color: #ffd700; font-weight: 900; }
+        tr.top-1 { background: rgba(255, 215, 0, 0.03); }
 
-        /* List section */
-        .ranking-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.8rem;
-        }
+        tr.top-2 .rank-col { color: #c0c0c0; }
+        tr.top-3 .rank-col { color: #cd7f32; }
 
-        .ranking-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            background: rgba(255,255,255,0.02);
-            border: 1px solid transparent;
-            border-radius: 20px;
-            transition: all 0.3s ease;
-        }
+        tr:hover { background: rgba(255,255,255,0.02); }
 
-        .ranking-row:hover {
-            background: rgba(255,255,255,0.05);
-            border-color: var(--glass-border);
-            transform: scale(1.02);
-        }
-
-        .row-left { display: flex; align-items: center; gap: 1rem; }
-        .row-rank { color: rgba(255,255,255,0.2); font-weight: 900; font-size: 0.8rem; width: 25px; }
-        .row-name { font-weight: 400; font-size: 1rem; color: #fff; }
-        .row-score { font-weight: 900; color: var(--primary); }
-
-        /* Buttons */
+        /* Navigation */
         .btn-back {
-            margin-top: 2rem;
-            padding: 1rem 2.5rem;
-            background: transparent;
-            border: 1px solid var(--glass-border);
-            color: #fff;
+            margin-top: 3rem;
+            padding: 1.2rem 3rem;
+            background: #fff;
+            color: #000;
             border-radius: 50px;
             text-decoration: none;
             font-weight: 900;
@@ -177,53 +135,47 @@
         }
 
         .btn-back:hover {
-            background: #fff;
-            color: #000;
-            transform: translateY(-2px);
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255,255,255,0.2);
         }
 
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* Loading State */
+        #loading-msg {
+            padding: 4rem;
+            text-align: center;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.9rem;
         }
 
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Custom Scrollbar */
-        #ranking-container::-webkit-scrollbar { width: 4px; }
-        #ranking-container::-webkit-scrollbar-track { background: transparent; }
-        #ranking-container::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
-
-        @media (max-width: 480px) {
-            .header h1 { font-size: 2rem; }
-            .leaderboard-card { padding: 1.5rem; }
-            .podium { gap: 0.5rem; }
-            .rank-circle { width: 50px; height: 50px; font-size: 1.2rem; }
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2.5rem; }
+            th, td { padding: 1rem; }
+            .rank-col { width: 50px; }
         }
     </style>
 </head>
 <body>
-    <div class="glow" style="top: -10%; left: -10%;"></div>
-    <div class="glow" style="bottom: -10%; right: -10%; background: radial-gradient(circle, rgba(255, 0, 255, 0.05) 0%, transparent 70%);"></div>
-
+    <div class="glow" style="top: 0; left: 0;"></div>
+    
     <div class="header">
-        <h1>GLOBAL LEGENDS</h1>
+        <h1>GLOBAL <span>LEGENDS</span></h1>
         <p>THE STACK HALL OF FAME</p>
     </div>
 
-    <div class="leaderboard-card">
-        <!-- Podium -->
-        <div id="podium-container" class="podium">
-            <p style="color: rgba(255,255,255,0.2);">Loading Podium...</p>
-        </div>
-
-        <!-- Scrollable List -->
-        <div id="ranking-container" class="ranking-list" style="max-height: 400px; overflow-y: auto; padding-right: 10px;">
-            <!-- Rows will be injected here -->
-        </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th class="rank-col">Rank</th>
+                    <th class="name-col">Player</th>
+                    <th class="score-col">High Score</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+                <!-- Data will be injected here -->
+            </tbody>
+        </table>
+        <div id="loading-msg">Fetching the elite...</div>
     </div>
 
     <a href="index.html" class="btn-back">BACK TO BASE</a>
@@ -231,65 +183,44 @@
     <script type="module">
         import { supabase } from './supabase-setup.js';
 
-        async function loadLeaderboard() {
-            const podiumContainer = document.getElementById('podium-container');
-            const rankingContainer = document.getElementById('ranking-container');
+        async function fetchRankings() {
+            const tableBody = document.getElementById('leaderboard-body');
+            const loadingMsg = document.getElementById('loading-msg');
 
             const { data, error } = await supabase
                 .from('players')
                 .select('username, high_score')
                 .order('high_score', { ascending: false })
-                .limit(50);
+                .limit(100);
 
             if (error) {
-                podiumContainer.innerHTML = `<p style="color: #ff0055;">Failed to load data</p>`;
+                loadingMsg.innerText = "Connection error. Check your database.";
                 return;
             }
 
-            if (!data || data.length === 0) {
-                podiumContainer.innerHTML = `<p style="color: rgba(255,255,255,0.3);">No legends yet. Be the first!</p>`;
-                return;
-            }
+            loadingMsg.style.display = 'none';
+            tableBody.innerHTML = "";
 
-            // Populate Podium (Top 3)
-            podiumContainer.innerHTML = "";
-            const top3 = data.slice(0, 3);
-            
-            // Reorder for visual podium (2nd, 1st, 3rd)
-            const visualOrder = [top3[1], top3[0], top3[2]].filter(p => p);
-            
-            visualOrder.forEach((player, i) => {
-                const rank = player === top3[0] ? 1 : (player === top3[1] ? 2 : 3);
-                const item = document.createElement('div');
-                item.className = `podium-item rank-${rank}`;
-                item.style = rank === 1 ? "order: 2; transform: scale(1.15); z-index: 10;" : (rank === 2 ? "order: 1;" : "order: 3;");
+            data.forEach((p, i) => {
+                const rank = i + 1;
+                const row = document.createElement('tr');
+                if (rank <= 3) row.classList.add(`top-${rank}`);
                 
-                item.innerHTML = `
-                    <div class="rank-circle">${rank}</div>
-                    <div class="podium-name">${player.username}</div>
-                    <div class="podium-score">${player.high_score}</div>
+                row.innerHTML = `
+                    <td class="rank-col">#${rank}</td>
+                    <td class="name-col">${p.username.toUpperCase()}</td>
+                    <td class="score-col">${p.high_score}</td>
                 `;
-                podiumContainer.appendChild(item);
+                tableBody.appendChild(row);
             });
 
-            // Populate List (4th onwards)
-            rankingContainer.innerHTML = "";
-            const others = data.slice(3);
-            others.forEach((player, index) => {
-                const row = document.createElement('div');
-                row.className = "ranking-row";
-                row.innerHTML = `
-                    <div class="row-left">
-                        <span class="row-rank">${index + 4}</span>
-                        <span class="row-name">${player.username}</span>
-                    </div>
-                    <span class="row-score">${player.high_score}</span>
-                `;
-                rankingContainer.appendChild(row);
-            });
+            if (data.length === 0) {
+                loadingMsg.style.display = 'block';
+                loadingMsg.innerText = "The stack is empty. Be the first to rule!";
+            }
         }
 
-        loadLeaderboard();
+        fetchRankings();
     </script>
 </body>
 </html>
