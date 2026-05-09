@@ -440,7 +440,9 @@ function animate() {
         b.mesh.position.copy(b.body.position);
         b.mesh.quaternion.copy(b.body.quaternion);
         if (b.body.position.y > maxY && Math.abs(b.body.velocity.y) < 0.1) maxY = b.body.position.y;
-        if (b.body.position.y < -15 && !isGameOver) triggerGameOver();
+        
+        // GAME OVER: Catch blocks as soon as they fall below the base level (-5)
+        if (b.body.position.y < -5.5 && !isGameOver) triggerGameOver();
     });
 
     highestY = maxY + (blockHeight / 2);
