@@ -112,6 +112,12 @@ let blockTimer = 5.0;
 let eyesWereOpen = true; 
 let blinkFeedbackTimer = 0; 
 
+// Global Variables (Three.js & Cannon.js)
+let world, scene, camera, renderer, physicsMaterial, towerLight;
+let rawHandX = 0, rawHandZ = 0;
+let targetHandX = 0, targetHandZ = 0;
+const handLerpFactor = 0.1;
+
 // Player State
 let currentUsername = localStorage.getItem('ps_username');
 
