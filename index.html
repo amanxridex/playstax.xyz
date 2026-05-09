@@ -337,14 +337,17 @@
             
             .landing-container { 
                 padding: 1rem; 
-                min-height: 100vh;
-                width: 100%;
-                display: block; /* Use block to prevent grid/flex interference at this level */
+                height: 100vh;
+                width: 100vw;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
             }
 
             body {
-                overflow-x: hidden !important;
-                overflow-y: auto !important;
+                overflow: hidden !important;
             }
         }
 
@@ -507,37 +510,18 @@
                     <span class="reward-link">CLICK FOR INFO →</span>
                 </a>
 
-                <div class="main-cta" style="width: 100%; max-width: 340px; margin: 0 auto;">
+                <div class="main-cta">
                     <button id="play-btn" class="btn-play" style="width: 100%;">START STACKING</button>
-                    <p style="margin-top: 0.8rem; font-size: 0.65rem; color: rgba(255,255,255,0.3); letter-spacing: 1px; line-height: 1.4;">
-                        BY PLAYING, YOU AGREE TO OUR <a href="terms.html" style="color: var(--primary); text-decoration: none;">TERMS</a> & <a href="privacy.html" style="color: var(--primary); text-decoration: none;">PRIVACY</a>.
-                        <br>USERS UNDER 18 REQUIRE PARENTAL CONSENT.
-                    </p>
                 </div>
-                
                 <div class="main-actions">
                     <div class="action-row">
                         <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
                         <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-
-    <!-- Legal Footer (Outside All Containers) -->
-    <footer style="width: 100%; padding: 4rem 1rem; text-align: center; border-top: 1px solid rgba(255,107,0,0.1); background: rgba(0,0,0,0.4); position: relative; z-index: 10;">
-        <div style="max-width: 1200px; margin: 0 auto;">
-            <div style="color: var(--primary); font-weight: 900; letter-spacing: 2px; margin-bottom: 1rem;">PLAYSTAX.XYZ</div>
-            <div style="display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 2rem; font-size: 0.75rem; flex-wrap: wrap;">
-                <a href="terms.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Terms & Conditions</a>
-                <a href="privacy.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Privacy Policy</a>
-                <a href="rewards.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Reward Policy</a>
-            </div>
-            <p style="font-size: 0.65rem; color: rgba(255,255,255,0.3); max-width: 500px; margin: 0 auto; line-height: 1.5;">
-                PlayStax is a browser-based AR game. Face-tracking data is processed locally. No images are stored. 
-                Rewards are subject to verification and anti-fraud checks.
-            </p>
-        </div>
-    </footer>
 
     <script type="module">
         import { supabase } from './supabase-setup.js';
@@ -609,20 +593,36 @@
         };
 
         playBtn.onclick = () => {
-            if (localStorage.getItem('ps_username')) window.location.href = 'play.html';
-            else authOverlay.classList.remove('hidden');
+            const savedUser = localStorage.getItem('ps_username');
+            if (savedUser) {
+                window.location.href = 'play.html';
+            } else {
+                authOverlay.classList.remove('hidden');
+            }
         };
 
-        cancelAuth.onclick = () => authOverlay.classList.add('hidden');
+        cancelAuth.onclick = () => {
+            authOverlay.classList.add('hidden');
+            authMsg.innerText = "";
+        };
 
         authSubmit.onclick = async () => {
             const user = authUser.value.trim().toLowerCase();
             const pass = authPass.value.trim();
-            if (!user || !pass) { authMsg.innerText = "FILL ALL FIELDS"; return; }
-
-            authMsg.innerText = "VERIFYING...";
             
-            const { data: existingUser } = await supabase.from('players').select('*').eq('username', user).single();
+            if (!user || !pass) {
+                authMsg.innerText = "FILL ALL FIELDS";
+                return;
+            }
+
+            authMsg.innerText = "PROCESSING...";
+
+            // Check if user exists
+            const { data: existingUser } = await supabase
+                .from('players')
+                .select('*')
+                .eq('username', user)
+                .single();
 
             if (existingUser) {
                 if (existingUser.password === pass) {
@@ -650,25 +650,6 @@
         };
 
         checkLogin();
-    </script>
-
-    <!-- Cookie Consent Banner -->
-    <div id="cookie-banner" style="position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: 94%; max-width: 360px; background: rgba(13,11,10,0.98); backdrop-filter: blur(30px); border: 1px solid var(--primary); padding: 1.2rem; border-radius: 18px; z-index: 10000; display: none; box-shadow: 0 15px 40px rgba(0,0,0,0.9);">
-        <p style="font-size: 0.75rem; color: rgba(255,255,255,0.8); margin-bottom: 1rem; line-height: 1.5; text-align: center;">
-            We use cookies to save your high scores and analyze gameplay. 
-            <a href="privacy.html" style="color: var(--primary); text-decoration: none; font-weight: 700;">Privacy Policy</a>
-        </p>
-        <button onclick="acceptCookies()" style="width: 100%; background: var(--primary); color: #000; border: none; padding: 0.7rem; border-radius: 12px; font-weight: 900; cursor: pointer; font-size: 0.8rem; letter-spacing: 1px;">I AGREE</button>
-    </div>
-
-    <script>
-        function acceptCookies() {
-            localStorage.setItem('playstax_consent', 'true');
-            document.getElementById('cookie-banner').style.display = 'none';
-        }
-        if (!localStorage.getItem('playstax_consent')) {
-            document.getElementById('cookie-banner').style.display = 'block';
-        }
     </script>
 </body>
 </html>
