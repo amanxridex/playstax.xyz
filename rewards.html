@@ -7,155 +7,262 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #ff6b00;
+            --primary-glow: rgba(255, 107, 0, 0.4);
+            --bg: #0d0b0a;
+            --glass: rgba(26, 13, 5, 0.7);
+            --glass-border: rgba(255, 107, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            background: #0d0b0a;
-            background: radial-gradient(circle at top, #1a0d05 0%, #0d0b0a 100%);
+            background: var(--bg);
             color: #fff;
             font-family: 'Outfit', sans-serif;
             display: flex;
             justify-content: center;
             padding: 4rem 2rem;
             min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
         }
 
+        /* --- Animated Background --- */
+        .bg-elements {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% -20%, #1a0d05 0%, #0d0b0a 100%);
+        }
+
+        .orb {
+            position: absolute;
+            background: var(--primary);
+            filter: blur(120px);
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(10vw, 10vh) scale(1.2); }
+        }
+
+        /* --- Container & Animations --- */
         .rewards-container {
-            max-width: 800px;
+            max-width: 900px;
             width: 100%;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .header {
             text-align: center;
-            margin-bottom: 4rem;
+            margin-bottom: 5rem;
         }
 
         .header h1 {
-            font-size: 3rem;
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
             font-weight: 900;
-            color: #ff6b00;
+            color: #fff;
             margin-bottom: 1rem;
-            text-shadow: 0 0 30px rgba(255, 107, 0, 0.2);
+            letter-spacing: -2px;
+            text-shadow: 0 0 40px var(--primary-glow);
+        }
+
+        .header h1 span {
+            color: var(--primary);
         }
 
         .header p {
-            color: rgba(255, 255, 255, 0.5);
-            letter-spacing: 2px;
-            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 5px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 600;
         }
 
+        /* --- Grand Prize Card --- */
         .prize-card {
-            background: linear-gradient(135deg, rgba(255, 107, 0, 0.1) 0%, rgba(0, 0, 0, 0) 100%);
-            border: 1px solid rgba(255, 107, 0, 0.2);
-            padding: 3rem;
-            border-radius: 30px;
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            padding: 5rem 3rem;
+            border-radius: 40px;
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: 3rem;
             position: relative;
             overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .prize-card::before {
-            content: 'GRAND PRIZE';
+        .prize-card:hover {
+            transform: scale(1.02);
+            border-color: rgba(255, 107, 0, 0.4);
+        }
+
+        .prize-card::after {
+            content: '';
             position: absolute;
-            top: 1rem;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #ff6b00;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255, 107, 0, 0.05) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--primary);
             color: #000;
             font-size: 0.7rem;
             font-weight: 900;
-            padding: 0.4rem 1.2rem;
+            padding: 0.5rem 1.5rem;
             border-radius: 100px;
-            letter-spacing: 2px;
+            letter-spacing: 3px;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 20px var(--primary-glow);
         }
 
         .prize-amount {
-            font-size: 5rem;
+            font-size: clamp(3.5rem, 10vw, 6.5rem);
             font-weight: 900;
             color: #fff;
             margin: 1rem 0;
             display: block;
+            line-height: 1;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
         .prize-desc {
-            font-size: 1.2rem;
-            color: rgba(255, 255, 255, 0.8);
-            max-width: 400px;
-            margin: 0 auto;
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.6);
+            max-width: 500px;
+            margin: 1.5rem auto 0;
+            line-height: 1.6;
         }
 
+        /* --- Tier List --- */
         .tier-list {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-top: 3rem;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
         }
 
         .tier-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 2rem;
-            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 3rem 2rem;
+            border-radius: 30px;
             text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .tier-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--glass-border);
+            transform: translateY(-10px);
         }
 
         .tier-title {
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.3);
             text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 1rem;
+            letter-spacing: 4px;
+            margin-bottom: 1.5rem;
             display: block;
+            font-weight: 800;
         }
 
         .tier-prize {
-            font-size: 2rem;
+            font-size: 2.2rem;
             font-weight: 900;
             color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
         }
 
+        /* --- Footer --- */
         .back-link {
-            display: block;
-            text-align: center;
-            margin-top: 4rem;
-            color: rgba(255, 255, 255, 0.5);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 6rem;
+            color: rgba(255, 255, 255, 0.3);
             text-decoration: none;
-            font-weight: 600;
-            transition: color 0.3s;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
         }
 
         .back-link:hover {
-            color: #fff;
+            color: var(--primary);
+            gap: 15px;
+        }
+
+        .back-link i { font-size: 1.2rem; }
+
+        @media (max-width: 600px) {
+            padding: 4rem 1.5rem;
+            .header { margin-bottom: 3rem; }
+            .prize-card { padding: 4rem 2rem; }
         }
     </style>
 </head>
 <body>
+    <div class="bg-elements">
+        <div class="orb" style="width: 600px; height: 600px; top: -200px; left: -200px;"></div>
+        <div class="orb" style="width: 400px; height: 400px; bottom: -100px; right: -100px; animation-delay: -5s; background: #e65100;"></div>
+    </div>
+
     <div class="rewards-container">
         <div class="header">
-            <h1>SEASON 1 REWARDS</h1>
-            <p>BUILD THE HIGHEST TOWER. CLAIM THE CROWN.</p>
+            <h1>SEASON 1 <span>REWARDS</span></h1>
+            <p>BUILD THE HIGHEST TOWER • CLAIM THE CROWN</p>
         </div>
 
         <div class="prize-card">
+            <span class="badge">GRAND PRIZE</span>
             <span class="prize-amount">₹1,00,000</span>
-            <p class="prize-desc">Cash prize for the #1 ranked player at the end of Season 1.</p>
+            <p class="prize-desc">Awarded to the #1 ranked stacker at the end of Season 1. Proof of skill. King of the Stax.</p>
         </div>
 
         <div class="tier-list">
-            <div class="tier-card">
+            <div class="tier-card" style="animation-delay: 0.1s;">
                 <span class="tier-title">RANK #2 - #10</span>
                 <span class="tier-prize">₹10,000</span>
             </div>
-            <div class="tier-card">
+            <div class="tier-card" style="animation-delay: 0.2s;">
                 <span class="tier-title">RANK #11 - #50</span>
                 <span class="tier-prize">₹2,500</span>
             </div>
-            <div class="tier-card">
+            <div class="tier-card" style="animation-delay: 0.3s;">
                 <span class="tier-title">TOP 100</span>
-                <span class="tier-prize">PRO BADGE</span>
+                <span class="tier-prize">ELITE BADGE</span>
             </div>
         </div>
 
-        <a href="index.html" class="back-link">← BACK TO HOME</a>
+        <a href="index.html" class="back-link">
+            <span>BACK TO BASE</span>
+            <i>→</i>
+        </a>
     </div>
 </body>
 </html>
