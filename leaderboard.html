@@ -168,7 +168,7 @@
                 <tr>
                     <th class="rank-col">Rank</th>
                     <th class="name-col">Player</th>
-                    <th class="score-col">High Score</th>
+                    <th class="score-col">Total Points</th>
                 </tr>
             </thead>
             <tbody id="leaderboard-body">
@@ -189,8 +189,8 @@
 
             const { data, error } = await supabase
                 .from('players')
-                .select('username, high_score')
-                .order('high_score', { ascending: false })
+                .select('username, total_points')
+                .order('total_points', { ascending: false })
                 .limit(100);
 
             if (error) {
@@ -209,7 +209,7 @@
                 row.innerHTML = `
                     <td class="rank-col">#${rank}</td>
                     <td class="name-col">${p.username.toUpperCase()}</td>
-                    <td class="score-col">${p.high_score}</td>
+                    <td class="score-col">${p.total_points || 0}</td>
                 `;
                 tableBody.appendChild(row);
             });

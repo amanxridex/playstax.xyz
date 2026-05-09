@@ -421,7 +421,16 @@ async function triggerGameOver() {
     if (currentUsername) {
         statusEl.innerText = "SYNCING PLAYER PROFILE...";
         
-        // Fetch current stats
+        // 1. Create a new session record
+        await supabase
+            .from('sessions')
+            .insert([{ 
+                username: currentUsername, 
+                score: score, 
+                created_at: new Date().toISOString() 
+            }]);
+
+        // 2. Update aggregate player stats
         const { data: p } = await supabase.from('players').select('*').eq('username', currentUsername).single();
         if (p) {
             const newHigh = Math.max(p.high_score || 0, score);
@@ -434,7 +443,7 @@ async function triggerGameOver() {
                 })
                 .eq('username', currentUsername);
             
-            if (!error) statusEl.innerText = "PLAYER STATS SYNCED!";
+            if (!error) statusEl.innerText = "SESSION SAVED & STATS UPDATED!";
         }
     }
 }
