@@ -232,14 +232,7 @@ function spawnCurrentBlock() {
         statusEl.innerText = "TARGET ACQUIRED • BLINK TO DROP";
     }
 
-    // Perfect Streak Reward: Expand block size AND give bonus points!
-    if (combo > 0 && combo % 5 === 0) {
-        blockWidth = Math.min(4.0, blockWidth + 1.0);
-        blockDepth = Math.min(4.0, blockDepth + 1.0);
-        score += 5; // Extra points for skill
-        scoreEl.innerText = score;
-        notify("✨ PERFECT STREAK: SIZE +5 SCORE!", "success");
-    }
+
 
     const geo = new THREE.BoxGeometry(blockWidth, blockHeight, blockDepth);
     let hue = (score * 15 + 20) % 360; 
@@ -303,21 +296,24 @@ function dropBlock() {
         playPerfectSound();
         comboBadge.classList.remove('hidden');
         comboCountEl.innerText = combo;
-        // statusEl.innerText = `PERFECT! COMBO x${combo}`;
         currentBlock.scale.set(1.05, 1, 1.05); 
         // Snap to center for perfects
         currentBlock.position.x = lastBlock.body.position.x;
+
+        // Combo Score Bonus: +5 points for every 5 perfects
+        if (combo % 5 === 0) {
+            score += 5;
+            notify("✨ PERFECT STREAK: +5 BONUS!", "success");
+            // Also reward with a slight size increase that STAYS
+            blockWidth = Math.min(6.0, blockWidth + 0.2);
+            blockDepth = Math.min(6.0, blockDepth + 0.2);
+        }
     } else {
         combo = 0;
         comboBadge.classList.add('hidden');
         playImpactSound(1 + score * 0.05);
         
-        // Only slice if not a perfect hit
-        const slice = distFromCenter - 0.45;
-        if (slice > 0) {
-            blockWidth -= slice;
-            if (blockWidth < 0.5) triggerGameOver();
-        }
+        // REMOVED SLICING LOGIC: Block size now stays the same for standard hits!
     }
 
     const mass = currentBlockType === 'sticky' ? 15 : 4.0; 
