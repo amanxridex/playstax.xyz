@@ -349,3 +349,65 @@ body, html {
 
 .hidden { display: none !important; }
 .fade-out { opacity: 0; transform: translateY(20px); }
+
+/* --- Mobile Responsiveness --- */
+@media (max-width: 900px) {
+    #game-container {
+        flex-direction: column;
+    }
+
+    #user-view, #canvas-view {
+        flex: none;
+        width: 100vw;
+        height: 50vh;
+        border-right: none;
+    }
+
+    #user-view {
+        border-bottom: 2px solid var(--glass-border);
+    }
+
+    #canvas-view {
+        height: 50vh;
+    }
+
+    #ui-layer {
+        padding: 1rem;
+    }
+
+    .logo {
+        font-size: 2rem;
+    }
+
+    #timer-container {
+        top: 1rem;
+        right: 1rem;
+        width: 120px;
+        padding: 0 0.8rem;
+    }
+
+    #canvas-view .score-container {
+        top: 1rem;
+        left: 1rem;
+        padding: 0.8rem 1.5rem;
+    }
+
+    #score {
+        font-size: 1.8rem;
+    }
+
+    .glass-panel {
+        padding: 2.5rem 2rem;
+        width: 92%;
+    }
+
+    .hero-title {
+        font-size: 1.8rem;
+    }
+
+    .view-label {
+        bottom: 1rem;
+        left: 1rem;
+        font-size: 0.6rem;
+    }
+}
