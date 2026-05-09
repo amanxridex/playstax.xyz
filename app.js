@@ -1,5 +1,34 @@
 import { supabase } from './supabase-setup.js';
 
+// --- Anti-Fraud & Integrity ---
+const ANTI_FRAUD = {
+    sessionID: Math.random().toString(36).substring(7),
+    lastDrop: 0,
+    minInterval: 400, // ms
+    isFlagged: false,
+    
+    check() {
+        const ua = navigator.userAgent.toLowerCase();
+        const isBot = ua.includes('headless') || ua.includes('bot') || window.navigator.webdriver;
+        if (isBot) this.flag("Automation Detected");
+        if (window.innerWidth < 100 || window.innerHeight < 100) this.flag("Invalid Window");
+    },
+    
+    flag(reason) {
+        this.isFlagged = true;
+        console.warn("Security Check: Session flagged for review.");
+        // Log to Supabase silently
+        const user = localStorage.getItem('ps_username');
+        if (user) {
+            supabase.from('players').update({ 
+                is_suspicious: true, 
+                suspicious_reason: reason 
+            }).eq('username', user).then();
+        }
+    }
+};
+ANTI_FRAUD.check();
+
 // --- Audio System (Procedural) ---
 let audioCtx = null;
 function playImpactSound(pitch = 1) {
@@ -83,12 +112,6 @@ let blockTimer = 5.0;
 let eyesWereOpen = true; 
 let blinkFeedbackTimer = 0; 
 
-// Three.js & Physics
-let scene, camera, renderer, world, physicsMaterial;
-let towerLight; 
-let rawHandX = 0, rawHandZ = 0; 
-let targetHandX = 0, targetHandZ = 0; 
-let handLerpFactor = 0.12; // Smoother lerp
 // Player State
 let currentUsername = localStorage.getItem('ps_username');
 

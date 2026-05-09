@@ -513,8 +513,15 @@
                     <span class="reward-link">CLICK FOR INFO →</span>
                 </a>
 
+                <div class="main-cta">
+                    <button id="play-btn" class="btn-play" style="width: 100%;">START STACKING</button>
+                    <p style="margin-top: 1rem; font-size: 0.7rem; color: rgba(255,255,255,0.4); letter-spacing: 1px;">
+                        BY PLAYING, YOU AGREE TO OUR <a href="terms.html" style="color: var(--primary); text-decoration: none;">TERMS</a> & <a href="privacy.html" style="color: var(--primary); text-decoration: none;">PRIVACY</a>.
+                        <br>USERS UNDER 18 REQUIRE PARENTAL CONSENT.
+                    </p>
+                </div>
+                
                 <div class="main-actions">
-                    <button id="play-btn" class="btn-play">START STACKING</button>
                     <div class="action-row">
                         <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
                         <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
@@ -635,6 +642,40 @@
         };
 
         checkLogin();
+    </script>
+    <!-- Legal Footer -->
+    <footer style="position: relative; padding: 4rem 1rem; text-align: center; border-top: 1px solid rgba(255,107,0,0.1); background: rgba(0,0,0,0.5);">
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <div style="color: var(--primary); font-weight: 900; letter-spacing: 2px; margin-bottom: 1rem;">PLAYSTAX.XYZ</div>
+            <div style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; font-size: 0.8rem;">
+                <a href="terms.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Terms & Conditions</a>
+                <a href="privacy.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Privacy Policy</a>
+                <a href="rewards.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Reward Policy</a>
+            </div>
+            <p style="font-size: 0.7rem; color: rgba(255,255,255,0.3); max-width: 600px; margin: 0 auto;">
+                PlayStax is a browser-based AR game. We use device camera for face-tracking only. No images are stored. 
+                Rewards are subject to verification and anti-fraud checks.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Cookie Consent Banner -->
+    <div id="cookie-banner" style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 400px; background: rgba(26,13,5,0.95); backdrop-filter: blur(20px); border: 1px solid var(--primary); padding: 1.5rem; border-radius: 20px; z-index: 9999; display: none; box-shadow: 0 20px 50px rgba(0,0,0,0.8);">
+        <p style="font-size: 0.8rem; color: #fff; margin-bottom: 1rem; line-height: 1.4;">
+            We use cookies and local storage to save your high scores and analyze gameplay. By continuing, you agree to our 
+            <a href="privacy.html" style="color: var(--primary);">Privacy Policy</a>.
+        </p>
+        <button onclick="acceptCookies()" style="width: 100%; background: var(--primary); color: #000; border: none; padding: 0.8rem; border-radius: 10px; font-weight: 900; cursor: pointer;">I AGREE</button>
+    </div>
+
+    <script>
+        function acceptCookies() {
+            localStorage.setItem('playstax_consent', 'true');
+            document.getElementById('cookie-banner').style.display = 'none';
+        }
+        if (!localStorage.getItem('playstax_consent')) {
+            document.getElementById('cookie-banner').style.display = 'block';
+        }
     </script>
 </body>
 </html>
