@@ -292,12 +292,19 @@
                 displayUsername.innerText = savedUser;
                 userInitial.innerText = savedUser.charAt(0).toUpperCase();
                 
-                // Fetch stats
+                // Fetch stats and rank
                 const { data } = await supabase.from('players').select('*').eq('username', savedUser).single();
                 if (data) {
                     document.getElementById('user-games').innerText = data.games_played || 0;
                     document.getElementById('user-points').innerText = data.total_points || 0;
-                    document.getElementById('user-rank').innerText = `#${data.high_score > 0 ? 'CALC' : '--'}`;
+                    
+                    // Calculate Rank: Count how many players have more total_points
+                    const { count } = await supabase
+                        .from('players')
+                        .select('*', { count: 'exact', head: true })
+                        .gt('total_points', data.total_points);
+                    
+                    document.getElementById('user-rank').innerText = `#${(count || 0) + 1}`;
                 }
             } else {
                 loggedInProfile.classList.add('hidden');
