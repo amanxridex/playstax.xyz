@@ -156,9 +156,41 @@
         }
 
         @media (max-width: 600px) {
-            .header h1 { font-size: 2.5rem; }
-            th, td { padding: 1rem; }
-            .rank-col { width: 50px; }
+            body { padding: 2rem 0.5rem; }
+            .header h1 { font-size: 2rem; letter-spacing: -1px; }
+            .header p { font-size: 0.6rem; letter-spacing: 3px; }
+            
+            .table-container { 
+                padding: 0.5rem; 
+                border-radius: 20px; 
+                width: 100%;
+            }
+            
+            th { 
+                padding: 0.8rem 0.4rem; 
+                font-size: 0.55rem; 
+                letter-spacing: 1px; 
+            }
+            
+            td { 
+                padding: 0.8rem 0.4rem; 
+                font-size: 0.75rem; 
+            }
+            
+            .rank-col { width: 40px; }
+            .name-col { 
+                max-width: 100px; 
+                overflow: hidden; 
+                text-overflow: ellipsis; 
+                white-space: nowrap; 
+            }
+            .score-col { font-size: 0.75rem; }
+            .reward-col { font-size: 0.75rem; }
+
+            .btn-back { 
+                padding: 1rem 2rem; 
+                font-size: 0.7rem; 
+            }
         }
     </style>
     <link rel="icon" type="image/png" href="playstaxlogo.png">
