@@ -40,14 +40,28 @@
         })(window, document, "clarity", "script", "wog86w5n0l");
     </script>
     <style>
+        :root {
+            --primary: #ff6b00;
+            --primary-glow: rgba(255, 107, 0, 0.4);
+            --bg-dark: #0d0b0a;
+            --card-bg: rgba(255, 255, 255, 0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
             background: radial-gradient(circle at center, #1a0d05 0%, #0d0b0a 100%);
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             overflow: hidden;
             font-family: 'Outfit', sans-serif;
+            color: #fff;
         }
 
         .landing-container {
