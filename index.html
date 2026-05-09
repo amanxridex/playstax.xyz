@@ -339,19 +339,14 @@
                 padding: 1rem; 
                 min-height: 100vh;
                 width: 100vw;
-                overflow-y: auto;
                 display: flex;
                 flex-direction: column;
-                justify-content: center;
                 align-items: center;
+                padding-top: 5rem;
             }
 
             body {
                 overflow-x: hidden !important;
-            }
-                height: 100vh;
-                position: fixed;
-                width: 100%;
             }
         }
 
@@ -529,7 +524,22 @@
                     </div>
                 </div>
             </div>
-        </div>
+        
+        <!-- Legal Footer -->
+        <footer style="width: 100%; padding: 4rem 1rem; text-align: center; border-top: 1px solid rgba(255,107,0,0.1); background: rgba(0,0,0,0.3); margin-top: 4rem;">
+            <div style="max-width: 1200px; margin: 0 auto;">
+                <div style="color: var(--primary); font-weight: 900; letter-spacing: 2px; margin-bottom: 1rem;">PLAYSTAX.XYZ</div>
+                <div style="display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 2rem; font-size: 0.75rem; flex-wrap: wrap;">
+                    <a href="terms.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Terms & Conditions</a>
+                    <a href="privacy.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Privacy Policy</a>
+                    <a href="rewards.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Reward Policy</a>
+                </div>
+                <p style="font-size: 0.65rem; color: rgba(255,255,255,0.3); max-width: 500px; margin: 0 auto; line-height: 1.5;">
+                    PlayStax is a browser-based AR game. Face-tracking data is processed locally. No images are stored. 
+                    Rewards are subject to verification and anti-fraud checks.
+                </p>
+            </div>
+        </footer>
     </div>
 
     <script type="module">
@@ -644,21 +654,6 @@
 
         checkLogin();
     </script>
-    <!-- Legal Footer -->
-    <footer style="position: relative; padding: 4rem 1rem; text-align: center; border-top: 1px solid rgba(255,107,0,0.1); background: rgba(0,0,0,0.5);">
-        <div style="max-width: 1200px; margin: 0 auto;">
-            <div style="color: var(--primary); font-weight: 900; letter-spacing: 2px; margin-bottom: 1rem;">PLAYSTAX.XYZ</div>
-            <div style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; font-size: 0.8rem;">
-                <a href="terms.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Terms & Conditions</a>
-                <a href="privacy.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Privacy Policy</a>
-                <a href="rewards.html" style="color: #fff; text-decoration: none; opacity: 0.6;">Reward Policy</a>
-            </div>
-            <p style="font-size: 0.7rem; color: rgba(255,255,255,0.3); max-width: 600px; margin: 0 auto;">
-                PlayStax is a browser-based AR game. We use device camera for face-tracking only. No images are stored. 
-                Rewards are subject to verification and anti-fraud checks.
-            </p>
-        </div>
-    </footer>
 
     <!-- Cookie Consent Banner -->
     <div id="cookie-banner" style="position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: 94%; max-width: 360px; background: rgba(13,11,10,0.98); backdrop-filter: blur(30px); border: 1px solid var(--primary); padding: 1.2rem; border-radius: 18px; z-index: 10000; display: none; box-shadow: 0 15px 40px rgba(0,0,0,0.9);">
