@@ -1,3 +1,5 @@
+import { supabase } from './supabase-setup.js';
+
 // --- Audio System (Procedural) ---
 let audioCtx = null;
 function playImpactSound(pitch = 1) {
@@ -71,7 +73,15 @@ let scene, camera, renderer, world, physicsMaterial;
 let towerLight; 
 let rawHandX = 0, targetHandX = 0, handLerpFactor = 0.15; 
 
+// Player State
+let currentUsername = localStorage.getItem('ps_username');
+
 function init() {
+    if (!currentUsername) {
+        window.location.href = 'index.html';
+        return;
+    }
+
     try {
         initPhysics();
         initThree();
@@ -290,7 +300,6 @@ function initMediaPipe() {
 function onFaceResults(results) {
     userCtx.clearRect(0, 0, userCanvas.width, userCanvas.height);
     
-    // Draw Cyber Grid Overlay
     userCtx.strokeStyle = "rgba(0, 255, 194, 0.05)";
     userCtx.lineWidth = 1;
     for(let i=0; i<userCanvas.width; i+=40) {
@@ -304,16 +313,12 @@ function onFaceResults(results) {
     const landmarks = results.multiFaceLandmarks[0];
     if (!landmarks) return;
 
-    // Relative Blink Detection (More Robust)
     const leftTop = landmarks[159], leftBot = landmarks[145];
     const rightTop = landmarks[386], rightBot = landmarks[374];
     const leftDist = Math.abs(leftTop.y - leftBot.y);
     const rightDist = Math.abs(rightTop.y - rightBot.y);
-    
-    // Adjusted threshold to 0.012 for better tolerance
     const eyesOpen = leftDist > 0.012 || rightDist > 0.012;
 
-    // Draw Eye Markers with Glow
     const indicatorColor = (eyesOpen && blinkFeedbackTimer === 0) ? "#00ffc2" : "#ff0000";
     userCtx.strokeStyle = indicatorColor;
     userCtx.lineWidth = 3;
@@ -328,7 +333,6 @@ function onFaceResults(results) {
     userCtx.beginPath(); userCtx.arc(lx, ly, 30, 0, Math.PI * 2); userCtx.stroke();
     userCtx.beginPath(); userCtx.arc(rx, ry, 30, 0, Math.PI * 2); userCtx.stroke();
     
-    // Draw Crosshair on Nose
     const nx = landmarks[1].x * userCanvas.width;
     const ny = landmarks[1].y * userCanvas.height;
     userCtx.beginPath();
@@ -336,7 +340,7 @@ function onFaceResults(results) {
     userCtx.moveTo(nx, ny - 20); userCtx.lineTo(nx, ny + 20);
     userCtx.stroke();
     
-    userCtx.shadowBlur = 0; // Reset shadow
+    userCtx.shadowBlur = 0; 
 
     if (blinkFeedbackTimer > 0) {
         userCtx.save();
@@ -407,20 +411,32 @@ function animate() {
     renderer.render(scene, camera);
 }
 
-function triggerGameOver() {
+async function triggerGameOver() {
     if (isGameOver) return;
     isGameOver = true;
     gameOverScreen.classList.remove('hidden');
     gameScorePanel.classList.add('hidden');
     finalScoreEl.innerText = score;
     
-    const played = parseInt(localStorage.getItem('ps_games_played') || 0) + 1;
-    const totalPoints = parseInt(localStorage.getItem('ps_total_points') || 0) + score;
-    const highScore = Math.max(parseInt(localStorage.getItem('ps_high_score') || 0), score);
-    
-    localStorage.setItem('ps_games_played', played);
-    localStorage.setItem('ps_total_points', totalPoints);
-    localStorage.setItem('ps_high_score', highScore);
+    if (currentUsername) {
+        statusEl.innerText = "SYNCING PLAYER PROFILE...";
+        
+        // Fetch current stats
+        const { data: p } = await supabase.from('players').select('*').eq('username', currentUsername).single();
+        if (p) {
+            const newHigh = Math.max(p.high_score || 0, score);
+            const { error } = await supabase
+                .from('players')
+                .update({
+                    total_points: (p.total_points || 0) + score,
+                    high_score: newHigh,
+                    games_played: (p.games_played || 0) + 1
+                })
+                .eq('username', currentUsername);
+            
+            if (!error) statusEl.innerText = "PLAYER STATS SYNCED!";
+        }
+    }
 }
 
 function restartGame() {

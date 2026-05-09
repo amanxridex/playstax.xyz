@@ -214,6 +214,30 @@
     </div>
 
     <div class="landing-container">
+        <!-- Auth Overlay -->
+        <div id="auth-overlay" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 200; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(20px);">
+            <div style="background: #111; border: 1px solid rgba(255,255,255,0.1); width: 90%; max-width: 350px; padding: 2rem; border-radius: 30px; text-align: center;">
+                <h2 style="font-weight: 900; color: #fff; margin-bottom: 0.5rem;">PLAYER ACCESS</h2>
+                <p style="font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-bottom: 2rem;">Enter details to sync your points</p>
+                
+                <input type="text" id="auth-user" placeholder="Username" style="width: 100%; background: #222; border: 1px solid #333; color: #fff; padding: 1rem; border-radius: 15px; margin-bottom: 1rem; font-family: 'Outfit';">
+                <input type="password" id="auth-pass" placeholder="Password" style="width: 100%; background: #222; border: 1px solid #333; color: #fff; padding: 1rem; border-radius: 15px; margin-bottom: 1.5rem; font-family: 'Outfit';">
+                
+                <button id="auth-submit" class="btn-play" style="width: 100%;">ENTER STACK ZONE</button>
+                <p id="auth-msg" style="margin-top: 1rem; font-size: 0.7rem; color: #ff0055; min-height: 1rem;"></p>
+                <button id="cancel-auth" style="background: none; border: none; color: rgba(255,255,255,0.3); font-size: 0.6rem; cursor: pointer; margin-top: 1rem;">CANCEL</button>
+            </div>
+        </div>
+
+        <div id="logged-in-profile" class="hidden" style="margin-bottom: 2rem; display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.05); padding: 10px 20px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);">
+            <div style="width: 35px; height: 35px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #000;" id="user-initial">A</div>
+            <div style="text-align: left;">
+                <p style="font-size: 0.6rem; color: rgba(255,255,255,0.4); margin: 0;">Logged in as</p>
+                <h4 id="display-username" style="margin: 0; color: #fff; font-size: 0.9rem;">Player</h4>
+            </div>
+            <button id="logout-btn" style="background: none; border: none; color: #ff0055; font-size: 0.6rem; cursor: pointer; margin-left: 10px;">LOGOUT</button>
+        </div>
+
         <h1 class="hero-logo">PlayStax<span>.xyz</span></h1>
         <p class="hero-subtitle">THE NEXT-GEN AR CHALLENGE</p>
 
@@ -239,24 +263,125 @@
         </a>
 
         <div class="main-actions">
-            <a href="play.html" class="btn-play">START GAME</a>
-            <button class="btn-secondary" onclick="alert('Leaderboard coming soon!')">LEADERBOARD</button>
+            <button id="play-btn" class="btn-play">START GAME</button>
+            <button class="btn-secondary" id="leaderboard-btn">LEADERBOARD</button>
+        </div>
+
+        <!-- Leaderboard Overlay -->
+        <div id="leaderboard-overlay" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 100; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(20px);">
+            <div style="background: #111; border: 1px solid rgba(255,255,255,0.1); width: 90%; max-width: 400px; padding: 2rem; border-radius: 30px;">
+                <h2 style="font-weight: 900; color: #ffd700; margin-bottom: 1.5rem; text-align: center;">GLOBAL RANKINGS</h2>
+                <div id="leaderboard-list" style="max-height: 300px; overflow-y: auto; margin-bottom: 1.5rem;">
+                    <p style="text-align: center; color: rgba(255,255,255,0.3);">Loading...</p>
+                </div>
+                <button id="close-leaderboard" class="btn-secondary" style="width: 100%;">CLOSE</button>
+            </div>
         </div>
     </div>
 
-    <script>
-        // Load stats from localStorage
-        const games = localStorage.getItem('ps_games_played') || 0;
-        const points = localStorage.getItem('ps_total_points') || 0;
-        const highScore = localStorage.getItem('ps_high_score') || 0;
+    <script type="module">
+        import { supabase } from './supabase-setup.js';
 
-        document.getElementById('user-games').innerText = games;
-        document.getElementById('user-points').innerText = points;
-        
-        // Mock rank calculation
-        if (highScore > 50) document.getElementById('user-rank').innerText = '#12';
-        else if (highScore > 20) document.getElementById('user-rank').innerText = '#154';
-        else if (highScore > 0) document.getElementById('user-rank').innerText = '#1.2k';
+        const playBtn = document.getElementById('play-btn');
+        const authOverlay = document.getElementById('auth-overlay');
+        const authSubmit = document.getElementById('auth-submit');
+        const cancelAuth = document.getElementById('cancel-auth');
+        const authUser = document.getElementById('auth-user');
+        const authPass = document.getElementById('auth-pass');
+        const authMsg = document.getElementById('auth-msg');
+
+        const loggedInProfile = document.getElementById('logged-in-profile');
+        const displayUsername = document.getElementById('display-username');
+        const userInitial = document.getElementById('user-initial');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // Check Login State
+        const checkLogin = async () => {
+            const savedUser = localStorage.getItem('ps_username');
+            if (savedUser) {
+                loggedInProfile.classList.remove('hidden');
+                displayUsername.innerText = savedUser;
+                userInitial.innerText = savedUser.charAt(0).toUpperCase();
+                
+                // Fetch stats
+                const { data } = await supabase.from('players').select('*').eq('username', savedUser).single();
+                if (data) {
+                    document.getElementById('user-games').innerText = data.games_played || 0;
+                    document.getElementById('user-points').innerText = data.total_points || 0;
+                    document.getElementById('user-rank').innerText = `#${data.high_score > 0 ? 'CALC' : '--'}`;
+                }
+            } else {
+                loggedInProfile.classList.add('hidden');
+            }
+        };
+
+        playBtn.onclick = () => {
+            if (localStorage.getItem('ps_username')) window.location.href = 'play.html';
+            else authOverlay.classList.remove('hidden');
+        };
+
+        cancelAuth.onclick = () => authOverlay.classList.add('hidden');
+
+        authSubmit.onclick = async () => {
+            const user = authUser.value.trim().toLowerCase();
+            const pass = authPass.value.trim();
+            if (!user || !pass) { authMsg.innerText = "FILL ALL FIELDS"; return; }
+
+            authMsg.innerText = "VERIFYING...";
+            
+            // Check if user exists
+            const { data: existingUser, error: fetchError } = await supabase
+                .from('players')
+                .select('*')
+                .eq('username', user)
+                .single();
+
+            if (existingUser) {
+                if (existingUser.password === pass) {
+                    localStorage.setItem('ps_username', user);
+                    window.location.href = 'play.html';
+                } else {
+                    authMsg.innerText = "INCORRECT PASSWORD";
+                }
+            } else {
+                // Create New User
+                const { error: insertError } = await supabase
+                    .from('players')
+                    .insert([{ username: user, password: pass, total_points: 0, highScore: 0, games_played: 0 }]);
+                
+                if (insertError) authMsg.innerText = "USERNAME TAKEN!";
+                else {
+                    localStorage.setItem('ps_username', user);
+                    window.location.href = 'play.html';
+                }
+            }
+        };
+
+        logoutBtn.onclick = () => {
+            localStorage.removeItem('ps_username');
+            location.reload();
+        };
+
+        // Leaderboard Logic
+        const leaderboardBtn = document.getElementById('leaderboard-btn');
+        const leaderboardOverlay = document.getElementById('leaderboard-overlay');
+        const closeLeaderboard = document.getElementById('close-leaderboard');
+        const leaderboardList = document.getElementById('leaderboard-list');
+
+        leaderboardBtn.onclick = async () => {
+            leaderboardOverlay.classList.remove('hidden');
+            const { data } = await supabase.from('players').select('username, high_score').order('high_score', { ascending: false }).limit(10);
+            leaderboardList.innerHTML = "";
+            data?.forEach((p, i) => {
+                const row = document.createElement('div');
+                row.style = "display: flex; justify-content: space-between; padding: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05);";
+                row.innerHTML = `<span style="color:#fff;">${i+1}. ${p.username}</span><span style="color:var(--primary); font-weight:900;">${p.high_score}</span>`;
+                leaderboardList.appendChild(row);
+            });
+        };
+        closeLeaderboard.onclick = () => leaderboardOverlay.classList.add('hidden');
+
+        checkLogin();
     </script>
 </body>
 </html>
