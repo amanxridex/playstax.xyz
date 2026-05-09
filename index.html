@@ -134,6 +134,12 @@
             width: 100%;
         }
 
+        .action-row {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+        }
+
         .btn-play {
             padding: 1.8rem;
             font-size: 1.4rem;
@@ -302,8 +308,9 @@
             .reward-link { font-size: 0.65rem; margin-top: 0.5rem; }
             
             .main-actions { gap: 0.8rem; width: 100%; max-width: 340px; }
+            .action-row { display: flex; gap: 0.6rem; width: 100%; }
             .btn-play { padding: 1.1rem; font-size: 1.1rem; border-radius: 14px; }
-            .btn-secondary { padding: 0.9rem; font-size: 0.8rem; border-radius: 14px; }
+            .btn-secondary { padding: 0.9rem; font-size: 0.75rem; border-radius: 14px; flex: 1; min-width: 0; }
             
             .landing-container { 
                 padding: 1rem; 
@@ -484,7 +491,10 @@
 
                 <div class="main-actions">
                     <button id="play-btn" class="btn-play">START STACKING</button>
-                    <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
+                    <div class="action-row">
+                        <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
+                        <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
+                    </div>
                 </div>
             </div>
         </div>
