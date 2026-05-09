@@ -178,6 +178,7 @@
                     <th class="rank-col">Rank</th>
                     <th class="name-col">Player</th>
                     <th class="score-col">Total Points</th>
+                    <th class="reward-col">Reward</th>
                 </tr>
             </thead>
             <tbody id="leaderboard-body">
@@ -191,6 +192,31 @@
 
     <script type="module">
         import { supabase } from './supabase-setup.js';
+
+        function getReward(rank) {
+            if (rank === 1) return "₹1,00,000";
+            if (rank === 2) return "₹75,000";
+            if (rank === 3) return "₹50,000";
+            if (rank === 4) return "₹40,000";
+            if (rank === 5) return "₹30,000";
+            if (rank === 6) return "₹25,000";
+            if (rank === 7) return "₹20,000";
+            if (rank === 8) return "₹15,000";
+            if (rank === 9) return "₹12,000";
+            if (rank === 10) return "₹10,000";
+            if (rank <= 20) return "₹5,000";
+            if (rank <= 50) return "₹2,500";
+            if (rank <= 100) return "₹1,000";
+            if (rank <= 250) return "₹500";
+            if (rank <= 500) return "₹250";
+            if (rank <= 1000) return "₹100";
+            if (rank <= 5000) return "₹50";
+            if (rank <= 10000) return "₹20";
+            if (rank <= 25000) return "₹10";
+            if (rank <= 50000) return "₹5";
+            if (rank <= 100000) return "₹2";
+            return "₹1";
+        }
 
         async function fetchRankings() {
             const tableBody = document.getElementById('leaderboard-body');
@@ -219,6 +245,7 @@
                     <td class="rank-col">#${rank}</td>
                     <td class="name-col">${p.username.toUpperCase()}</td>
                     <td class="score-col">${p.total_points || 0}</td>
+                    <td class="reward-col" style="color: var(--primary); font-weight: 900;">${getReward(rank)}</td>
                 `;
                 tableBody.appendChild(row);
             });
