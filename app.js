@@ -123,8 +123,8 @@ function initPhysics() {
 
 function initThree() {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050505);
-    scene.fog = new THREE.Fog(0x050505, 20, 100);
+    scene.background = new THREE.Color(0x0d0b0a);
+    scene.fog = new THREE.Fog(0x0d0b0a, 20, 100);
 
     const container = document.getElementById('canvas-view');
     const width = container.clientWidth || window.innerWidth / 2;
@@ -140,7 +140,7 @@ function initThree() {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-    const hemiLight = new THREE.HemisphereLight(0x00ffc2, 0xff00ff, 0.3);
+    const hemiLight = new THREE.HemisphereLight(0xff6b00, 0x1a0d05, 0.4);
     scene.add(hemiLight);
 
     towerLight = new THREE.PointLight(0xffffff, 1, 80);
@@ -150,7 +150,7 @@ function initThree() {
     towerLight.shadow.mapSize.height = 1024;
     scene.add(towerLight);
 
-    const grid = new THREE.GridHelper(100, 40, 0x00ffc2, 0x111111);
+    const grid = new THREE.GridHelper(100, 40, 0xff6b00, 0x1a0d05);
     grid.position.y = -5.01;
     scene.add(grid);
 
@@ -170,7 +170,7 @@ function initThree() {
 
     shadowGuide = new THREE.Mesh(
         new THREE.RingGeometry(0, blockWidth / 2, 32),
-        new THREE.MeshBasicMaterial({ color: 0x00FFC2, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: 0xff6b00, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
     );
     shadowGuide.rotation.x = -Math.PI / 2;
     scene.add(shadowGuide);
@@ -203,9 +203,9 @@ function spawnCurrentBlock() {
     }
 
     const geo = new THREE.BoxGeometry(blockWidth, blockHeight, blockDepth);
-    let hue = (score * 30) % 360;
-    let color = new THREE.Color(`hsl(${hue}, 70%, 50%)`);
-    if (currentBlockType === 'sticky') color = new THREE.Color(0x00ff00);
+    let hue = (score * 20 + 20) % 60; // Keep it in the orange/yellow/red range (20 to 60)
+    let color = new THREE.Color(`hsl(${hue}, 80%, 50%)`);
+    if (currentBlockType === 'sticky') color = new THREE.Color(0xff4500); // Orange-Red for sticky
     if (currentBlockType === 'gold') color = new THREE.Color(0xffd700);
 
     const mat = new THREE.MeshStandardMaterial({ 
@@ -273,12 +273,12 @@ function dropBlock() {
     score = blocks.length;
     scoreEl.innerText = score;
 
-    let hue = (score * 30) % 360;
-    if (currentBlockType === 'sticky') currentBlock.material.color.setHex(0x00ff00);
+    let hue = (score * 20 + 20) % 60;
+    if (currentBlockType === 'sticky') currentBlock.material.color.setHex(0xff4500);
     else if (currentBlockType === 'gold') currentBlock.material.color.setHex(0xffd700);
     else {
-        currentBlock.material.color.setHSL(hue / 360, 0.7, 0.5);
-        currentBlock.material.emissive.setHSL(hue / 360, 0.7, 0.5);
+        currentBlock.material.color.setHSL(hue / 360, 0.8, 0.5);
+        currentBlock.material.emissive.setHSL(hue / 360, 0.8, 0.5);
     }
 
     currentBlock = null;
@@ -300,7 +300,7 @@ function initMediaPipe() {
 function onFaceResults(results) {
     userCtx.clearRect(0, 0, userCanvas.width, userCanvas.height);
     
-    userCtx.strokeStyle = "rgba(0, 255, 194, 0.05)";
+    userCtx.strokeStyle = "rgba(255, 107, 0, 0.05)";
     userCtx.lineWidth = 1;
     for(let i=0; i<userCanvas.width; i+=40) {
         userCtx.beginPath(); userCtx.moveTo(i,0); userCtx.lineTo(i, userCanvas.height); userCtx.stroke();
@@ -319,7 +319,7 @@ function onFaceResults(results) {
     const rightDist = Math.abs(rightTop.y - rightBot.y);
     const eyesOpen = leftDist > 0.012 || rightDist > 0.012;
 
-    const indicatorColor = (eyesOpen && blinkFeedbackTimer === 0) ? "#00ffc2" : "#ff0000";
+    const indicatorColor = (eyesOpen && blinkFeedbackTimer === 0) ? "#ff6b00" : "#ffffff";
     userCtx.strokeStyle = indicatorColor;
     userCtx.lineWidth = 3;
     userCtx.shadowBlur = 15;

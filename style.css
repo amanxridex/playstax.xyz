@@ -1,12 +1,12 @@
 :root {
-    --primary: #00ffc2;
-    --primary-glow: rgba(0, 255, 194, 0.4);
-    --accent: #ff00e5;
-    --accent-glow: rgba(255, 0, 229, 0.4);
-    --gold: #ffcc00;
-    --dark-bg: #050505;
-    --glass: rgba(15, 15, 15, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.1);
+    --primary: #ff6b00;
+    --primary-glow: rgba(255, 107, 0, 0.4);
+    --accent: #e65100;
+    --accent-glow: rgba(230, 81, 0, 0.4);
+    --gold: #ff8c00;
+    --dark-bg: #0d0b0a;
+    --glass: rgba(26, 13, 5, 0.75);
+    --glass-border: rgba(255, 107, 0, 0.15);
 }
 
 * {

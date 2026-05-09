@@ -9,11 +9,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #00ffc2;
-            --secondary: #ff00ff;
-            --bg: #050505;
-            --card-bg: rgba(255, 255, 255, 0.03);
-            --glass-border: rgba(255, 255, 255, 0.05);
+            --primary: #ff6b00;
+            --secondary: #e65100;
+            --bg: #0d0b0a;
+            --card-bg: rgba(26, 13, 5, 0.5);
+            --glass-border: rgba(255, 107, 0, 0.1);
         }
 
         * {
@@ -25,6 +25,7 @@
         body {
             font-family: 'Outfit', sans-serif;
             background: var(--bg);
+            background: radial-gradient(circle at top, #1a0d05 0%, #0d0b0a 100%);
             color: #fff;
             min-height: 100vh;
             display: flex;
@@ -37,7 +38,7 @@
             position: fixed;
             width: 600px;
             height: 600px;
-            background: radial-gradient(circle, rgba(0, 255, 194, 0.05) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(255, 107, 0, 0.08) 0%, transparent 70%);
             z-index: -1;
             filter: blur(80px);
         }
