@@ -44,10 +44,25 @@ const finalScoreEl = document.getElementById('final-score');
 const restartBtn = document.getElementById('restart-btn');
 const exitBtn = document.getElementById('exit-btn');
 
+const comboBadge = document.getElementById('combo-badge');
+const comboCountEl = document.getElementById('combo-count');
+const notificationsContainer = document.getElementById('game-notifications');
+
 const gameScorePanel = document.getElementById('game-score-panel');
 const timerBar = document.getElementById('timer-bar');
 const timerText = document.getElementById('timer-text');
-
+    // Notification Function
+    function notify(message, type = 'info') {
+        const n = document.createElement('div');
+        n.className = `notification ${type}`;
+        n.innerText = message;
+        notificationsContainer.appendChild(n);
+        setTimeout(() => n.classList.add('show'), 10);
+        setTimeout(() => {
+            n.classList.remove('show');
+            setTimeout(() => n.remove(), 500);
+        }, 3000);
+    }
 // Game State
 let score = 0;
 let combo = 0;
@@ -198,29 +213,27 @@ function spawnCurrentBlock() {
     timerBar.style.background = "var(--primary)";
 
     const rand = Math.random();
-    if (score > 10 && rand < 0.1) {
+    if (score > 10 && rand < 0.15) {
         currentBlockType = 'sticky';
-        statusEl.innerText = "🔥 POWERUP: STICKY BLOCK!";
-    } else if (score > 20 && rand < 0.15) {
+        notify("🔥 POWERUP: STICKY BLOCK!", "powerup");
+    } else if (score > 20 && rand < 0.2) {
         currentBlockType = 'gold';
-        statusEl.innerText = "💰 POWERUP: GOLD (+10 PTS)";
+        notify("💰 POWERUP: GOLD (+10 PTS)", "powerup");
     } else {
         currentBlockType = 'standard';
         
         // Milestone Messages
-        if (score === 10) statusEl.innerText = "LEVEL 1: STACKER BEGINS";
-        else if (score === 25) statusEl.innerText = "LEVEL 2: GOING UP!";
-        else if (score === 50) statusEl.innerText = "LEVEL 3: ELITE STATUS";
-        else if (score === 75) statusEl.innerText = "LEVEL 4: GOD-TIER STACKER";
-        else if (score === 100) statusEl.innerText = "🏆 LEGENDARY STATUS REACHED!";
-        else statusEl.innerText = "TARGET ACQUIRED • BLINK TO DROP";
+        if (score > 0 && score % 10 === 0) {
+            notify(`LEVEL ${score/10} REACHED!`, "milestone");
+        }
+        statusEl.innerText = "TARGET ACQUIRED • BLINK TO DROP";
     }
 
     // Perfect Streak Reward: Expand block size back up!
     if (combo > 0 && combo % 5 === 0) {
         blockWidth = Math.min(4.0, blockWidth + 0.5);
         blockDepth = Math.min(4.0, blockDepth + 0.5);
-        statusEl.innerText = "✨ PERFECT STREAK: BLOCK EXPANDED!";
+        notify("✨ PERFECT STREAK: BLOCK EXPANDED!", "success");
     }
 
     const geo = new THREE.BoxGeometry(blockWidth, blockHeight, blockDepth);
@@ -278,12 +291,15 @@ function dropBlock() {
     if (isPerfect) {
         combo++;
         playPerfectSound();
-        statusEl.innerText = `PERFECT! COMBO x${combo}`;
+        comboBadge.classList.remove('hidden');
+        comboCountEl.innerText = combo;
+        // statusEl.innerText = `PERFECT! COMBO x${combo}`;
         currentBlock.scale.set(1.05, 1, 1.05); 
         // Snap to center for perfects
         currentBlock.position.x = lastBlock.body.position.x;
     } else {
         combo = 0;
+        comboBadge.classList.add('hidden');
         playImpactSound(1 + score * 0.05);
         
         // Only slice if not a perfect hit
