@@ -123,10 +123,10 @@ function initPhysics() {
     world = new CANNON.World();
     world.gravity.set(0, -20, 0);
     world.broadphase = new CANNON.NaiveBroadphase();
-    world.solver.iterations = 5; 
+    world.solver.iterations = 20; 
     physicsMaterial = new CANNON.Material('blockMaterial');
     const contactMaterial = new CANNON.ContactMaterial(physicsMaterial, physicsMaterial, {
-        friction: 0.8, restitution: 0.05
+        friction: 1.0, restitution: 0.0
     });
     world.addContactMaterial(contactMaterial);
 
@@ -312,7 +312,7 @@ function dropBlock() {
         }
     }
 
-    const mass = currentBlockType === 'sticky' ? 10 : 2.0; 
+    const mass = currentBlockType === 'sticky' ? 15 : 4.0; 
     const body = new CANNON.Body({ mass, material: physicsMaterial });
     body.addShape(new CANNON.Box(new CANNON.Vec3(blockWidth/2, blockHeight/2, blockDepth/2)));
     body.position.copy(currentBlock.position);
