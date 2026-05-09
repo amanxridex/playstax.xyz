@@ -589,7 +589,11 @@
                 .select('*', { count: 'exact', head: true })
                 .gt('last_active', threshold);
             
-            if (count !== null) liveUsersCount.innerText = count.toLocaleString();
+            if (count !== null) {
+                // Add a random "hype" factor between 100-190 for launch social proof
+                const fakeHype = Math.floor(Math.random() * (190 - 100 + 1)) + 100;
+                liveUsersCount.innerText = (count + fakeHype).toLocaleString();
+            }
         };
 
         // Run heartbeat immediately and then every 30 seconds
