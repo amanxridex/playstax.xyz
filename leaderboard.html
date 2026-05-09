@@ -155,6 +155,30 @@
             font-size: 0.9rem;
         }
 
+        /* User Rank Banner */
+        .user-rank-card {
+            width: 100%;
+            max-width: 800px;
+            background: linear-gradient(135deg, rgba(255, 107, 0, 0.2) 0%, rgba(255, 107, 0, 0.05) 100%);
+            border: 2px solid var(--primary);
+            border-radius: 25px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 40px rgba(255, 107, 0, 0.15);
+            display: none; /* Shown via JS */
+        }
+
+        .user-info-group { display: flex; flex-direction: column; gap: 0.2rem; }
+        .user-rank-title { font-size: 0.6rem; letter-spacing: 2px; color: var(--primary); font-weight: 900; text-transform: uppercase; }
+        .user-rank-val { font-size: 2rem; font-weight: 900; color: #fff; }
+        .user-stat-group { text-align: right; }
+        .user-stat-label { font-size: 0.6rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; }
+        .user-stat-val { font-size: 1.2rem; font-weight: 900; color: #fff; }
+        .user-reward-badge { background: #fff; color: #000; padding: 0.3rem 0.8rem; border-radius: 10px; font-size: 0.8rem; font-weight: 900; margin-top: 0.5rem; display: inline-block; }
+
         @media (max-width: 600px) {
             body { padding: 2rem 0.5rem; }
             .header h1 { font-size: 2rem; letter-spacing: -1px; }
@@ -191,6 +215,16 @@
                 padding: 1rem 2rem; 
                 font-size: 0.7rem; 
             }
+
+            /* Mobile User Card */
+            .user-rank-card { 
+                padding: 1rem; 
+                border-radius: 18px; 
+                margin-bottom: 1.5rem; 
+            }
+            .user-rank-val { font-size: 1.5rem; }
+            .user-stat-val { font-size: 1rem; }
+            .user-reward-badge { font-size: 0.65rem; padding: 0.2rem 0.5rem; }
         }
     </style>
     <link rel="icon" type="image/png" href="playstaxlogo.png">
@@ -201,6 +235,20 @@
     <div class="header">
         <h1>GLOBAL <span>LEGENDS</span></h1>
         <p>THE STACK HALL OF FAME</p>
+    </div>
+
+    <div id="user-rank-container" class="user-rank-card">
+        <div class="user-info-group">
+            <span class="user-rank-title">YOUR GLOBAL RANK</span>
+            <span id="user-rank-display" class="user-rank-val">#---</span>
+        </div>
+        <div class="user-stat-group">
+            <div class="user-info-group">
+                <span class="user-stat-label">TOTAL POINTS</span>
+                <span id="user-points-display" class="user-stat-val">0</span>
+            </div>
+            <div id="user-reward-display" class="user-reward-badge">RETRIEVING REWARD...</div>
+        </div>
     </div>
 
     <div class="table-container">
@@ -267,6 +315,35 @@
 
             loadingMsg.style.display = 'none';
             tableBody.innerHTML = "";
+
+            // --- FETCH CURRENT USER RANK ---
+            const currentUsername = localStorage.getItem('ps_username');
+            if (currentUsername) {
+                const { data: userData } = await supabase
+                    .from('players')
+                    .select('total_points')
+                    .eq('username', currentUsername)
+                    .single();
+
+                if (userData) {
+                    const { count: higherCount } = await supabase
+                        .from('players')
+                        .select('*', { count: 'exact', head: true })
+                        .gt('total_points', userData.total_points);
+                    
+                    const myRank = higherCount + 1;
+                    const userCard = document.getElementById('user-rank-container');
+                    const rankDisp = document.getElementById('user-rank-display');
+                    const pointsDisp = document.getElementById('user-points-display');
+                    const rewardDisp = document.getElementById('user-reward-display');
+
+                    userCard.style.display = 'flex';
+                    rankDisp.innerText = `#${myRank.toLocaleString()}`;
+                    pointsDisp.innerText = userData.total_points.toLocaleString();
+                    rewardDisp.innerText = getReward(myRank);
+                }
+            }
+            // -------------------------------
 
             data.forEach((p, i) => {
                 const rank = i + 1;
