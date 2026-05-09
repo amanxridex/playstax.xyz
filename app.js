@@ -86,8 +86,9 @@ let blinkFeedbackTimer = 0;
 // Three.js & Physics
 let scene, camera, renderer, world, physicsMaterial;
 let towerLight; 
-let rawHandX = 0, targetHandX = 0, handLerpFactor = 0.15; 
-
+let rawHandX = 0, rawHandZ = 0; 
+let targetHandX = 0, targetHandZ = 0; 
+let handLerpFactor = 0.12; // Smoother lerp
 // Player State
 let currentUsername = localStorage.getItem('ps_username');
 
@@ -260,7 +261,7 @@ function spawnCurrentBlock() {
     currentBlock.receiveShadow = true;
     
     const dropHeight = Math.max(12, smoothedHighestY + 12);
-    currentBlock.position.set(targetHandX, dropHeight, 0);
+    currentBlock.position.set(targetHandX, dropHeight, targetHandZ);
     scene.add(currentBlock);
 }
 
@@ -285,11 +286,13 @@ function dropBlock() {
     currentBlock.material.transparent = false;
     currentBlock.material.emissiveIntensity = 0.15;
 
-    const lastBlock = blocks.length > 0 ? blocks[blocks.length - 1] : { body: { position: { x: 0 } } };
-    const distFromCenter = Math.abs(currentBlock.position.x - lastBlock.body.position.x);
+    const lastBlock = blocks.length > 0 ? blocks[blocks.length - 1] : { body: { position: { x: 0, z: 0 } } };
+    const dx = currentBlock.position.x - lastBlock.body.position.x;
+    const dz = currentBlock.position.z - lastBlock.body.position.z;
+    const distFromCenter = Math.sqrt(dx*dx + dz*dz);
     
-    // Forgiving Perfect Threshold: Increased from 0.3 to 0.45
-    let isPerfect = distFromCenter < 0.45;
+    // Forgiving Perfect Threshold in 2D
+    let isPerfect = distFromCenter < 0.6;
 
     if (isPerfect) {
         combo++;
@@ -297,8 +300,9 @@ function dropBlock() {
         comboBadge.classList.remove('hidden');
         comboCountEl.innerText = combo;
         currentBlock.scale.set(1.05, 1, 1.05); 
-        // Snap to center for perfects
+        // Snap to center for perfects in 2D
         currentBlock.position.x = lastBlock.body.position.x;
+        currentBlock.position.z = lastBlock.body.position.z;
 
         // Combo Score Bonus: +5 points for every 5 perfects
         if (combo % 5 === 0) {
@@ -405,7 +409,8 @@ function onFaceResults(results) {
     if (isLocked) return;
 
     const nose = landmarks[1];
-    rawHandX = (0.5 - nose.x) * 22; 
+    rawHandX = (0.5 - nose.x) * 25; 
+    rawHandZ = (nose.y - 0.5) * 25; // Vertical movement maps to depth!
 
     if (!eyesOpen && eyesWereOpen) {
         lockAndDrop();
@@ -430,12 +435,21 @@ function animate() {
         }
     }
 
-    if (!isLocked) targetHandX += (rawHandX - targetHandX) * handLerpFactor;
+    if (!isLocked) {
+        targetHandX += (rawHandX - targetHandX) * handLerpFactor;
+        targetHandZ += (rawHandZ - targetHandZ) * handLerpFactor;
+    }
 
     if (currentBlock) {
-        if (!isLocked) currentBlock.position.x = targetHandX;
-        else currentBlock.position.x += (Math.random() - 0.5) * 0.03;
+        if (!isLocked) {
+            currentBlock.position.x = targetHandX;
+            currentBlock.position.z = targetHandZ;
+        } else {
+            currentBlock.position.x += (Math.random() - 0.5) * 0.03;
+            currentBlock.position.z += (Math.random() - 0.5) * 0.03;
+        }
         shadowGuide.position.x = currentBlock.position.x;
+        shadowGuide.position.z = currentBlock.position.z;
         shadowGuide.position.y = highestY + 0.51; 
     }
 
