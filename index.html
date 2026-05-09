@@ -602,6 +602,48 @@
         updateHeartbeat();
         setInterval(updateHeartbeat, 5000);
 
+        // --- TRAFFIC TRACKING ---
+        const logTraffic = async () => {
+            const getDeviceType = () => {
+                const ua = navigator.userAgent;
+                if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) return "tablet";
+                if (/Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(ua)) return "mobile";
+                return "desktop";
+            };
+
+            const getBrowser = () => {
+                const ua = navigator.userAgent;
+                if (ua.includes("Firefox")) return "Firefox";
+                if (ua.includes("SamsungBrowser")) return "Samsung Browser";
+                if (ua.includes("Opera") || ua.includes("OPR")) return "Opera";
+                if (ua.includes("Edge")) return "Edge";
+                if (ua.includes("Chrome")) return "Chrome";
+                if (ua.includes("Safari")) return "Safari";
+                return "Unknown";
+            };
+
+            const getOS = () => {
+                const ua = navigator.userAgent;
+                if (ua.includes("Windows")) return "Windows";
+                if (ua.includes("Mac OS")) return "macOS";
+                if (ua.includes("Android")) return "Android";
+                if (ua.includes("iPhone") || ua.includes("iPad")) return "iOS";
+                if (ua.includes("Linux")) return "Linux";
+                return "Unknown";
+            };
+
+            await supabase.from('traffic').insert([{
+                username: localStorage.getItem('ps_username') || 'anonymous',
+                device_type: getDeviceType(),
+                browser: getBrowser(),
+                os: getOS(),
+                referrer: document.referrer || 'direct',
+                screen_resolution: `${window.screen.width}x${window.screen.height}`,
+                user_agent: navigator.userAgent
+            }]);
+        };
+        logTraffic();
+
         // Check Login State
         const checkLogin = async () => {
             // Fetch total players
