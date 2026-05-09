@@ -347,7 +347,7 @@
                 // Create New User
                 const { error: insertError } = await supabase
                     .from('players')
-                    .insert([{ username: user, password: pass, total_points: 0, highScore: 0, games_played: 0 }]);
+                    .insert([{ username: user, password: pass, total_points: 0, high_score: 0, games_played: 0 }]);
                 
                 if (insertError) authMsg.innerText = "USERNAME TAKEN!";
                 else {
