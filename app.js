@@ -111,12 +111,12 @@ function initPhysics() {
     world.solver.iterations = 5; 
     physicsMaterial = new CANNON.Material('blockMaterial');
     const contactMaterial = new CANNON.ContactMaterial(physicsMaterial, physicsMaterial, {
-        friction: 0.5, restitution: 0.1
+        friction: 0.8, restitution: 0.05
     });
     world.addContactMaterial(contactMaterial);
 
     const baseBody = new CANNON.Body({ mass: 0, material: physicsMaterial });
-    baseBody.addShape(new CANNON.Box(new CANNON.Vec3(6, 0.5, 6)));
+    baseBody.addShape(new CANNON.Box(new CANNON.Vec3(8, 0.5, 8))); 
     baseBody.position.set(0, -5, 0);
     world.addBody(baseBody);
 }
@@ -182,30 +182,51 @@ function initThree() {
 function spawnCurrentBlock() {
     if (isGameOver) return;
     isLocked = false;
-    blockTimer = 5.0; 
+    
+    // Dynamic Timer: Starts easier (6s), gets faster after 20 blocks
+    let baseTime = 6.0;
+    if (score > 20) baseTime = 5.0;
+    if (score > 50) baseTime = 4.0;
+    if (score > 80) baseTime = 3.0;
+    
+    blockTimer = baseTime;
     eyesWereOpen = false; 
 
     timerBar.style.transform = `scaleX(1)`;
-    timerText.innerText = "5.00s";
+    timerText.innerText = blockTimer.toFixed(2) + "s";
     timerText.style.color = "var(--primary)";
     timerBar.style.background = "var(--primary)";
 
     const rand = Math.random();
-    if (score > 5 && rand < 0.15) {
+    if (score > 10 && rand < 0.1) {
         currentBlockType = 'sticky';
-        statusEl.innerText = "POWERUP: STICKY BLOCK!";
-    } else if (score > 10 && rand < 0.25) {
+        statusEl.innerText = "🔥 POWERUP: STICKY BLOCK!";
+    } else if (score > 20 && rand < 0.15) {
         currentBlockType = 'gold';
-        statusEl.innerText = "POWERUP: GOLD BLOCK (+5 PTS)";
+        statusEl.innerText = "💰 POWERUP: GOLD (+10 PTS)";
     } else {
         currentBlockType = 'standard';
-        statusEl.innerText = "TARGET ACQUIRED • BLINK TO DROP";
+        
+        // Milestone Messages
+        if (score === 10) statusEl.innerText = "LEVEL 1: STACKER BEGINS";
+        else if (score === 25) statusEl.innerText = "LEVEL 2: GOING UP!";
+        else if (score === 50) statusEl.innerText = "LEVEL 3: ELITE STATUS";
+        else if (score === 75) statusEl.innerText = "LEVEL 4: GOD-TIER STACKER";
+        else if (score === 100) statusEl.innerText = "🏆 LEGENDARY STATUS REACHED!";
+        else statusEl.innerText = "TARGET ACQUIRED • BLINK TO DROP";
+    }
+
+    // Perfect Streak Reward: Expand block size back up!
+    if (combo > 0 && combo % 5 === 0) {
+        blockWidth = Math.min(4.0, blockWidth + 0.5);
+        blockDepth = Math.min(4.0, blockDepth + 0.5);
+        statusEl.innerText = "✨ PERFECT STREAK: BLOCK EXPANDED!";
     }
 
     const geo = new THREE.BoxGeometry(blockWidth, blockHeight, blockDepth);
-    let hue = (score * 20 + 20) % 60; // Keep it in the orange/yellow/red range (20 to 60)
+    let hue = (score * 15 + 20) % 360; 
     let color = new THREE.Color(`hsl(${hue}, 80%, 50%)`);
-    if (currentBlockType === 'sticky') color = new THREE.Color(0xff4500); // Orange-Red for sticky
+    if (currentBlockType === 'sticky') color = new THREE.Color(0xff4500); 
     if (currentBlockType === 'gold') color = new THREE.Color(0xffd700);
 
     const mat = new THREE.MeshStandardMaterial({ 
@@ -250,19 +271,30 @@ function dropBlock() {
 
     const lastBlock = blocks.length > 0 ? blocks[blocks.length - 1] : { body: { position: { x: 0 } } };
     const distFromCenter = Math.abs(currentBlock.position.x - lastBlock.body.position.x);
-    let isPerfect = distFromCenter < 0.3;
+    
+    // Forgiving Perfect Threshold: Increased from 0.3 to 0.45
+    let isPerfect = distFromCenter < 0.45;
 
     if (isPerfect) {
         combo++;
         playPerfectSound();
         statusEl.innerText = `PERFECT! COMBO x${combo}`;
-        currentBlock.scale.set(1.1, 1, 1.1); 
+        currentBlock.scale.set(1.05, 1, 1.05); 
+        // Snap to center for perfects
+        currentBlock.position.x = lastBlock.body.position.x;
     } else {
         combo = 0;
         playImpactSound(1 + score * 0.05);
+        
+        // Only slice if not a perfect hit
+        const slice = distFromCenter - 0.45;
+        if (slice > 0) {
+            blockWidth -= slice;
+            if (blockWidth < 0.5) triggerGameOver();
+        }
     }
 
-    const mass = currentBlockType === 'sticky' ? 5 : 1.5;
+    const mass = currentBlockType === 'sticky' ? 10 : 2.0; 
     const body = new CANNON.Body({ mass, material: physicsMaterial });
     body.addShape(new CANNON.Box(new CANNON.Vec3(blockWidth/2, blockHeight/2, blockDepth/2)));
     body.position.copy(currentBlock.position);
@@ -270,16 +302,11 @@ function dropBlock() {
     world.addBody(body);
     blocks.push({ mesh: currentBlock, body: body });
     
-    score = blocks.length;
+    // Gold block score bonus
+    if (currentBlockType === 'gold') score += 10;
+    else score = blocks.length;
+    
     scoreEl.innerText = score;
-
-    let hue = (score * 20 + 20) % 60;
-    if (currentBlockType === 'sticky') currentBlock.material.color.setHex(0xff4500);
-    else if (currentBlockType === 'gold') currentBlock.material.color.setHex(0xffd700);
-    else {
-        currentBlock.material.color.setHSL(hue / 360, 0.8, 0.5);
-        currentBlock.material.emissive.setHSL(hue / 360, 0.8, 0.5);
-    }
 
     currentBlock = null;
     setTimeout(() => { if(!isGameOver) spawnCurrentBlock(); }, 600);
