@@ -73,8 +73,8 @@ let currentBlockType = 'standard';
 let shadowGuide = null; 
 let blocks = []; 
 const blockHeight = 1;
-let blockWidth = 3.0;
-let blockDepth = 3.0;
+let blockWidth = 4.0;
+let blockDepth = 4.0;
 let highestY = -4.5; 
 let smoothedHighestY = -4.5; 
 
@@ -213,10 +213,10 @@ function spawnCurrentBlock() {
     timerBar.style.background = "var(--primary)";
 
     const rand = Math.random();
-    if (score > 10 && rand < 0.15) {
+    if (score > 5 && rand < 0.15) {
         currentBlockType = 'sticky';
         notify("🔥 POWERUP: STICKY BLOCK!", "powerup");
-    } else if (score > 20 && rand < 0.2) {
+    } else if (score > 10 && rand < 0.2) {
         currentBlockType = 'gold';
         notify("💰 POWERUP: GOLD (+10 PTS)", "powerup");
     } else {
@@ -229,11 +229,13 @@ function spawnCurrentBlock() {
         statusEl.innerText = "TARGET ACQUIRED • BLINK TO DROP";
     }
 
-    // Perfect Streak Reward: Expand block size back up!
+    // Perfect Streak Reward: Expand block size AND give bonus points!
     if (combo > 0 && combo % 5 === 0) {
-        blockWidth = Math.min(4.0, blockWidth + 0.5);
-        blockDepth = Math.min(4.0, blockDepth + 0.5);
-        notify("✨ PERFECT STREAK: BLOCK EXPANDED!", "success");
+        blockWidth = Math.min(4.0, blockWidth + 1.0);
+        blockDepth = Math.min(4.0, blockDepth + 1.0);
+        score += 5; // Extra points for skill
+        scoreEl.innerText = score;
+        notify("✨ PERFECT STREAK: SIZE +5 SCORE!", "success");
     }
 
     const geo = new THREE.BoxGeometry(blockWidth, blockHeight, blockDepth);
