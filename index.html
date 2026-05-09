@@ -298,73 +298,6 @@
             text-transform: uppercase;
         }
 
-        @media (max-width: 900px) {
-            .top-nav { 
-                top: 0.8rem;
-                flex-direction: row; 
-                justify-content: center;
-                gap: 4px; 
-                width: 96%;
-                flex-wrap: nowrap;
-            }
-            .nav-pill { 
-                padding: 0.2rem 0.4rem; 
-                gap: 2px;
-                border-radius: 12px;
-                flex: 1;
-                min-width: 0;
-                height: 38px;
-            }
-            .pill-label { font-size: 0.35rem; letter-spacing: 0.2px; opacity: 0.5; }
-            .pill-value { font-size: 0.5rem; font-weight: 900; line-height: 1; }
-            .pill-dot { width: 4px; height: 4px; }
-            
-            .main-grid { 
-                grid-template-columns: 1fr; 
-                gap: 0.5rem; 
-                margin-top: 4.5rem;
-                height: calc(100vh - 6rem);
-                display: flex;
-                flex-direction: column;
-                justify-content: space-evenly;
-            }
-            
-            .left-side { text-align: center; align-items: center; }
-            .hero-logo { font-size: 3.2rem; margin-bottom: 0.8rem; }
-            .hero-subtitle { margin-bottom: 1.2rem; font-size: 0.65rem; letter-spacing: 3px; }
-            
-            .stats-grid { gap: 0.4rem; width: 100%; max-width: 340px; }
-            .stat-card { padding: 0.7rem 0.5rem; border-radius: 14px; }
-            .stat-value { font-size: 1.3rem; }
-            .stat-label { font-size: 0.5rem; letter-spacing: 1px; }
-            
-            .reward-banner { padding: 1rem; border-radius: 18px; width: 100%; max-width: 340px; }
-            .reward-banner .reward-tag { padding: 0.25rem 0.8rem; font-size: 0.55rem; margin-bottom: 0.5rem; }
-            .reward-banner p { font-size: 0.8rem; }
-            .reward-banner p span { font-size: 1.3rem; margin-top: 0.3rem; }
-            .reward-link { font-size: 0.65rem; margin-top: 0.5rem; }
-            
-            .main-actions { gap: 0.8rem; width: 100%; max-width: 340px; }
-            .action-row { display: flex; gap: 0.6rem; width: 100%; }
-            .btn-play { padding: 1.1rem; font-size: 1.1rem; border-radius: 14px; }
-            .btn-secondary { padding: 0.9rem; font-size: 0.75rem; border-radius: 14px; flex: 1; min-width: 0; }
-            
-            .landing-container { 
-                padding: 1rem; 
-                height: 100vh;
-                width: 100vw;
-                overflow: hidden;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-            }
-
-            body {
-                overflow: hidden !important;
-            }
-        }
-
         @keyframes drift {
             from { transform: translate(0, 0); }
             to { transform: translate(10%, 10%); }
@@ -439,7 +372,49 @@
             margin-left: 5px;
         }
 
-
+        @media (max-width: 600px) {
+            html, body {
+                overflow: hidden !important;
+                height: 100%;
+                width: 100%;
+                position: fixed;
+            }
+            
+            .top-nav { 
+                top: 0.5rem;
+                gap: 3px; 
+                width: 94vw;
+            }
+            
+            .nav-pill { 
+                padding: 0.2rem 0.3rem; 
+                border-radius: 10px;
+                height: 34px;
+                min-width: 0;
+            }
+            
+            .pill-label { font-size: 0.3rem; letter-spacing: 0; }
+            .pill-value { 
+                font-size: 0.5rem; 
+                white-space: nowrap; 
+                overflow: hidden; 
+                text-overflow: ellipsis;
+                max-width: 60px;
+            }
+            .pill-dot { width: 4px; height: 4px; }
+            
+            .landing-container { padding: 0.5rem; }
+            .main-grid { margin-top: 4rem; height: calc(100vh - 5rem); }
+            .hero-logo { font-size: 2.8rem; }
+            .hero-subtitle { font-size: 0.55rem; letter-spacing: 2px; }
+            .stats-grid { max-width: 300px; }
+            .stat-card { padding: 0.5rem; }
+            .stat-value { font-size: 1.1rem; }
+            .reward-banner { padding: 0.8rem; max-width: 300px; }
+            .reward-banner p span { font-size: 1.1rem; }
+            .btn-play { padding: 1rem; font-size: 1rem; }
+            .btn-secondary { padding: 0.8rem; font-size: 0.7rem; }
+        }
     </style>
     <link rel="icon" type="image/png" href="playstax%20logo.png">
 </head>
