@@ -169,18 +169,21 @@ function initThree() {
     towerLight.shadow.mapSize.height = 1024;
     scene.add(towerLight);
 
-    const grid = new THREE.GridHelper(100, 40, 0xff6b00, 0x1a0d05);
+    const grid = new THREE.GridHelper(100, 40, 0xff3300, 0x0d0b0a);
     grid.position.y = -5.01;
     scene.add(grid);
 
+    // --- Fiery Volcano Base ---
+    initFirePit();
+
     const baseMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(10, 1, 10),
+        new THREE.BoxGeometry(16, 1, 16),
         new THREE.MeshStandardMaterial({ 
-            color: 0xffffff, 
-            roughness: 0.1, 
-            metalness: 0.5,
-            emissive: 0xffffff,
-            emissiveIntensity: 0.1
+            color: 0x111111, 
+            roughness: 0.2, 
+            metalness: 0.9,
+            emissive: 0xff3300,
+            emissiveIntensity: 0.05
         })
     );
     baseMesh.position.set(0, -5, 0);
@@ -188,14 +191,39 @@ function initThree() {
     scene.add(baseMesh);
 
     shadowGuide = new THREE.Mesh(
-        new THREE.RingGeometry(0, blockWidth / 2, 32),
-        new THREE.MeshBasicMaterial({ color: 0xff6b00, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+        new THREE.RingGeometry(blockWidth / 2 - 0.2, blockWidth / 2, 32),
+        new THREE.MeshBasicMaterial({ color: 0xff6b00, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
     );
     shadowGuide.rotation.x = -Math.PI / 2;
     scene.add(shadowGuide);
 
     window.addEventListener('resize', onWindowResize);
     onWindowResize();
+}
+
+let fireParticles = [];
+function initFirePit() {
+    const fireGroup = new THREE.Group();
+    for(let i=0; i<40; i++) {
+        const p = new THREE.Mesh(
+            new THREE.SphereGeometry(Math.random() * 0.4 + 0.1, 8, 8),
+            new THREE.MeshBasicMaterial({ 
+                color: 0xff4400, 
+                transparent: true, 
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            })
+        );
+        resetFireParticle(p);
+        fireGroup.add(p);
+        fireParticles.push(p);
+    }
+    scene.add(fireGroup);
+}
+
+function resetFireParticle(p) {
+    p.position.set((Math.random()-0.5)*25, -15 - Math.random()*10, (Math.random()-0.5)*25);
+    p.userData.speed = Math.random() * 0.1 + 0.05;
 }
 
 function spawnCurrentBlock() {
@@ -248,15 +276,22 @@ function spawnCurrentBlock() {
 
     const mat = new THREE.MeshStandardMaterial({ 
         color: color, 
-        roughness: 0.1, 
-        metalness: 0.8,
+        roughness: 0.05, 
+        metalness: 0.95, // Higher metalness for realism
         emissive: color,
         emissiveIntensity: emissiveIntensity,
         transparent: true, 
-        opacity: 0.9 
+        opacity: 0.95,
+        flatShading: false // Smooth curves
     });
     
     currentBlock = new THREE.Mesh(geo, mat);
+    
+    // Edge Highlight for Realism
+    const edges = new THREE.EdgesGeometry(geo);
+    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 }));
+    currentBlock.add(line);
+    
     currentBlock.castShadow = true;
     currentBlock.receiveShadow = true;
     
@@ -423,6 +458,14 @@ function animate() {
     if (isGameOver) return;
     const dt = 1/60;
     world.step(dt);
+
+    // Animate Fire Particles
+    fireParticles.forEach(p => {
+        p.position.y += p.userData.speed;
+        p.position.x += Math.sin(Date.now() * 0.001 + p.position.y) * 0.02;
+        p.opacity = 1 - (p.position.y + 5) / 10;
+        if (p.position.y > 0) resetFireParticle(p);
+    });
 
     if (currentBlock && !isLocked) {
         blockTimer -= dt;
