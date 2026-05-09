@@ -257,47 +257,52 @@
 
         @media (max-width: 900px) {
             .top-nav { 
-                top: 1rem;
+                top: 0.8rem;
                 flex-direction: row; 
                 justify-content: center;
-                gap: 5px; 
-                width: 95%;
+                gap: 4px; 
+                width: 96%;
                 flex-wrap: nowrap;
             }
             .nav-pill { 
-                padding: 0.5rem 0.6rem; 
-                gap: 4px;
-                border-radius: 15px;
+                padding: 0.35rem 0.5rem; 
+                gap: 3px;
+                border-radius: 12px;
                 flex: 1;
                 min-width: 0;
             }
-            .pill-label { font-size: 0.4rem; letter-spacing: 0.5px; white-space: nowrap; }
-            .pill-value { font-size: 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .pill-label { font-size: 0.35rem; letter-spacing: 0.2px; opacity: 0.6; }
+            .pill-value { font-size: 0.55rem; font-weight: 800; }
+            .pill-dot { width: 4px; height: 4px; }
             
             .main-grid { 
                 grid-template-columns: 1fr; 
-                gap: 1rem; 
-                margin-top: 5rem;
-                height: calc(100vh - 8rem);
+                gap: 0.5rem; 
+                margin-top: 4.5rem;
+                height: calc(100vh - 6rem);
                 display: flex;
                 flex-direction: column;
-                justify-content: space-around;
+                justify-content: space-evenly;
             }
             
             .left-side { text-align: center; align-items: center; }
-            .hero-logo { font-size: 2.8rem; margin-bottom: 0; }
-            .hero-subtitle { margin-bottom: 1rem; font-size: 0.55rem; }
+            .hero-logo { font-size: 2.2rem; margin-bottom: -0.2rem; }
+            .hero-subtitle { margin-bottom: 0.5rem; font-size: 0.5rem; letter-spacing: 2px; }
             
-            .stats-grid { gap: 0.4rem; margin-bottom: 0.5rem; }
-            .stat-card { padding: 0.6rem; border-radius: 12px; }
-            .stat-value { font-size: 1.2rem; }
-            .stat-label { font-size: 0.45rem; }
+            .stats-grid { gap: 0.3rem; width: 100%; max-width: 320px; }
+            .stat-card { padding: 0.5rem; border-radius: 12px; }
+            .stat-value { font-size: 1rem; }
+            .stat-label { font-size: 0.4rem; letter-spacing: 1px; }
             
-            .reward-banner { padding: 1rem; border-radius: 15px; margin-bottom: 0.5rem; }
-            .reward-banner p span { font-size: 1.1rem; }
+            .reward-banner { padding: 0.8rem; border-radius: 15px; width: 100%; max-width: 320px; }
+            .reward-banner .reward-tag { padding: 0.2rem 0.6rem; font-size: 0.5rem; margin-bottom: 0.4rem; }
+            .reward-banner p { font-size: 0.7rem; }
+            .reward-banner p span { font-size: 1rem; margin-top: 0.2rem; }
+            .reward-link { font-size: 0.55rem; margin-top: 0.4rem; }
             
-            .btn-play { padding: 1rem; font-size: 0.9rem; border-radius: 15px; }
-            .btn-secondary { padding: 0.8rem; font-size: 0.7rem; border-radius: 15px; }
+            .main-actions { gap: 0.6rem; width: 100%; max-width: 320px; }
+            .btn-play { padding: 0.9rem; font-size: 0.85rem; border-radius: 12px; }
+            .btn-secondary { padding: 0.7rem; font-size: 0.65rem; border-radius: 12px; }
             
             .landing-container { 
                 padding: 1rem; 
@@ -307,6 +312,14 @@
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
+                align-items: center;
+            }
+
+            body {
+                overflow: hidden !important;
+                height: 100vh;
+                position: fixed;
+                width: 100%;
             }
         }
 
