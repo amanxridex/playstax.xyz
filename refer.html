@@ -207,7 +207,15 @@
         import { supabase } from './supabase-setup.js';
 
         const username = localStorage.getItem('ps_username');
-        if (!username) window.location.href = 'index.html';
+        if (!username) {
+            document.body.innerHTML = `
+                <div style="height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: #0d0b0a;">
+                    <h1 style="color: #ff6b00; margin-bottom: 1rem; font-family: 'Outfit'; font-weight: 900;">LOGIN REQUIRED</h1>
+                    <p style="color: rgba(255,255,255,0.5); margin-bottom: 2rem; font-family: 'Outfit';">You need to be logged in to view your referral stats.</p>
+                    <a href="index.html" style="background: #fff; color: #000; padding: 1rem 2rem; border-radius: 50px; text-decoration: none; font-weight: 900; font-family: 'Outfit';">BACK TO HOME</a>
+                </div>
+            `;
+        }
 
         const referLink = `https://playstax.xyz?ref=${username}`;
         document.getElementById('refer-link').innerText = referLink;

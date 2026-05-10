@@ -548,7 +548,7 @@
                         <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
                         <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
                     </div>
-                    <a href="refer.html" class="btn-secondary" style="width: 100%; border-color: var(--primary); color: var(--primary); margin-top: 10px; display: block; text-decoration: none; text-align: center;">REFER & EARN (+1000 PTS)</a>
+                    <a href="refer.html" id="refer-btn" class="btn-secondary" style="width: 100%; border-color: var(--primary); color: var(--primary); margin-top: 10px; display: block; text-decoration: none; text-align: center;">REFER & EARN (+1000 PTS)</a>
                 </div>
             </div>
         </div>
@@ -690,6 +690,14 @@
         cancelAuth.onclick = () => {
             authOverlay.classList.add('hidden');
             authMsg.innerText = "";
+        };
+
+        document.getElementById('refer-btn').onclick = (e) => {
+            if (!localStorage.getItem('ps_username')) {
+                e.preventDefault();
+                authOverlay.classList.remove('hidden');
+                authMsg.innerText = "LOGIN TO GET YOUR REFERRAL LINK";
+            }
         };
 
         authSubmit.onclick = async () => {
