@@ -64,8 +64,8 @@
             text-align: center;
             z-index: 10;
             width: 100%;
-            max-width: 1400px;
-            padding: 2rem;
+            max-width: 1200px;
+            padding: 8rem 2rem 2rem 2rem;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -77,9 +77,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 3rem;
+            gap: 2rem;
             width: 100%;
-            margin-top: 2rem;
         }
 
         .left-side {
@@ -122,19 +121,20 @@
         }
 
         .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            width: auto;
+            margin: 1rem 0 2rem 0;
         }
 
         .stat-card {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 1.5rem;
-            border-radius: 30px;
+            padding: 1rem 2rem;
+            border-radius: 20px;
             backdrop-filter: blur(20px);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            min-width: 140px;
         }
 
         .stat-card:hover {
@@ -240,17 +240,21 @@
         }
 
         .reward-banner {
-            display: block;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 215, 0, 0.03) 100%);
             border: 1px solid rgba(255, 215, 0, 0.2);
             border-radius: 30px;
-            padding: 2.5rem;
+            padding: 1.5rem;
             text-decoration: none;
             color: #fff;
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
             text-align: center;
+            height: 100%;
         }
 
         .reward-banner:hover {
@@ -515,48 +519,49 @@
         </div>
 
         <div class="main-grid">
-            <!-- Left Side: Identity & Stats -->
             <div class="left-side">
-                <h1 class="hero-logo">PlayStax<span>.xyz</span></h1>
-                <p class="hero-subtitle">THE NEXT-GEN AR CHALLENGE</p>
+                    <h1 class="hero-logo">Play<span>Stax</span>.xyz</h1>
+                    <p class="hero-subtitle">THE NEXT-GEN AR CHALLENGE</p>
+                    
+                    <div class="stats-grid" id="stats-container" style="display: none;">
+                        <div class="stat-card">
+                            <span id="user-rank" class="stat-value">#--</span>
+                            <span class="stat-label">RANK</span>
+                        </div>
+                        <div class="stat-card">
+                            <span id="user-played" class="stat-value">0</span>
+                            <span class="stat-label">PLAYED</span>
+                        </div>
+                        <div class="stat-card">
+                            <span id="user-points" class="stat-value">0</span>
+                            <span class="stat-label">POINTS</span>
+                        </div>
+                    </div>
 
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <span class="stat-value" id="user-rank">#--</span>
-                        <span class="stat-label">Rank</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="user-games">0</span>
-                        <span class="stat-label">Played</span>
-                    </div>
-                    <div class="stat-card">
-                        <span class="stat-value" id="user-points">0</span>
-                        <span class="stat-label">Points</span>
+                    <div class="main-cta" style="width: 100%; max-width: 400px; margin: 1rem auto 3rem auto;">
+                        <button id="play-btn" class="btn-play" style="width: 100%;">START STACKING</button>
                     </div>
                 </div>
-            </div>
 
-            <!-- Right Side: Rewards & Actions -->
-            <div class="right-side">
-                <div class="main-cta" style="width: 100%; max-width: 400px; margin-bottom: 2rem;">
-                    <button id="play-btn" class="btn-play" style="width: 100%;">START STACKING</button>
-                </div>
-
-                <div class="main-actions">
-                    <a href="rewards.html" class="reward-banner" style="grid-column: span 1; padding: 1.5rem;">
+                <div class="main-actions" style="max-width: 1000px; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: stretch;">
+                    <a href="rewards.html" class="reward-banner">
                         <span class="reward-tag">PRIZE POOL</span>
-                        <p>SEASON ONE <span>₹1,00,000</span></p>
+                        <p style="font-size: 0.7rem; color: rgba(255,255,255,0.4);">SEASON ONE</p>
+                        <p style="font-size: 1.8rem; font-weight: 900; color: #ffd700; margin-top: 5px;">₹1,00,000</p>
                     </a>
 
                     <div style="display: flex; flex-direction: column; gap: 10px;">
-                        <div class="action-row">
-                            <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
-                            <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
+                        <div style="display: flex; gap: 10px; flex: 1;">
+                            <a href="leaderboard.html" class="btn-secondary" style="padding: 1rem; flex: 1;">LEADERBOARD</a>
+                            <a href="how-to-play.html" class="btn-secondary" style="padding: 1rem; flex: 1;">HOW TO PLAY</a>
                         </div>
-                        <a href="dailyloginrewards.html" id="daily-btn" class="btn-secondary" style="border-color: #fff; color: #fff;">🎁 DAILY REWARDS</a>
+                        <a href="dailyloginrewards.html" id="daily-btn" class="btn-secondary" style="border-color: #fff; color: #fff; padding: 1.2rem;">🎁 DAILY REWARDS</a>
                     </div>
 
-                    <a href="refer.html" id="refer-btn" class="btn-secondary" style="border-color: var(--primary); color: var(--primary); height: 100%;">REFER & EARN (+1000 PTS)</a>
+                    <a href="refer.html" id="refer-btn" class="btn-secondary" style="border-color: var(--primary); color: var(--primary); padding: 1rem; display: flex; flex-direction: column; justify-content: center; font-size: 0.9rem;">
+                        <span>REFER & EARN</span>
+                        <span style="font-size: 0.7rem; opacity: 0.7; margin-top: 5px;">(+1000 PTS)</span>
+                    </a>
                 </div>
             </div>
         </div>
