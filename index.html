@@ -47,6 +47,8 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            user-select: none; /* Anti-Copy */
+            -webkit-user-drag: none;
         }
 
         body {
@@ -55,9 +57,25 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            overflow-x: hidden; /* Global horizontal lock */
+            overflow: hidden; /* Global horizontal/vertical lock for desktop */
             font-family: 'Outfit', sans-serif;
             color: #fff;
+        }
+
+        /* Anti-Debug Shield Overlay */
+        #security-shield {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #ff0000;
+            font-family: 'Outfit', sans-serif;
+            padding: 2rem;
         }
 
         .landing-container {
@@ -530,8 +548,38 @@
             .btn-secondary { padding: 1rem; font-size: 0.8rem; border-radius: 20px; }
         }
     </style>
+
+    <script>
+        // --- ADVANCED SECURITY SHIELD ---
+        
+        // 1. Disable Right Click
+        document.addEventListener('contextmenu', e => e.preventDefault());
+
+        // 2. Disable Keyboard Shortcuts (F12, Inspect, View Source)
+        document.onkeydown = function(e) {
+            if (e.keyCode == 123) return false; // F12
+            if (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) return false; // Inspect
+            if (e.ctrlKey && e.keyCode == 85) return false; // View Source
+        };
+
+        // 3. DevTools Heuristic Detection
+        setInterval(() => {
+            const widthThreshold = window.outerWidth - window.innerWidth > 160;
+            const heightThreshold = window.outerHeight - window.innerHeight > 160;
+            if (widthThreshold || heightThreshold) {
+                document.getElementById('security-shield').style.display = 'flex';
+                console.clear();
+                setTimeout(() => { window.location.href = 'about:blank'; }, 3000);
+            }
+        }, 1500);
+    </script>
 </head>
 <body>
+    <div id="security-shield">
+        <h1 style="font-size: clamp(2rem, 8vw, 4rem); margin-bottom: 1rem; font-weight: 900;">🛑 SECURITY ALERT</h1>
+        <p style="font-size: 1.2rem; opacity: 0.7; max-width: 600px;">UNAUTHORIZED DEBUGGING DETECTED.<br>FOR SECURITY AUDIT, THIS SESSION HAS BEEN TERMINATED.</p>
+        <div style="margin-top: 2rem; color: #555; font-size: 0.8rem;">IP & SYSTEM ID LOGGED</div>
+    </div>
     <div class="bg-blobs">
         <div class="blob" style="width: 400px; height: 400px; top: -100px; left: -100px;"></div>
         <div class="blob" style="width: 300px; height: 300px; bottom: -100px; right: -100px; background: #e65100;"></div>
