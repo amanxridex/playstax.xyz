@@ -42,16 +42,16 @@
             width: 100%;
             max-width: 600px;
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
             margin-bottom: 2rem;
         }
 
         .day-card {
             background: var(--glass);
             border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 1.5rem 0.5rem;
+            border-radius: 12px;
+            padding: 0.8rem 0.2rem;
             text-align: center;
             position: relative;
             transition: all 0.3s;
@@ -70,9 +70,9 @@
             filter: grayscale(1);
         }
 
-        .day-label { font-size: 0.6rem; text-transform: uppercase; font-weight: 900; color: rgba(255,255,255,0.4); margin-bottom: 8px; }
-        .day-reward { font-size: 1.1rem; font-weight: 900; color: #fff; }
-        .day-reward span { font-size: 0.6rem; display: block; color: var(--primary); }
+        .day-label { font-size: 0.5rem; text-transform: uppercase; font-weight: 900; color: rgba(255,255,255,0.4); margin-bottom: 4px; }
+        .day-reward { font-size: 0.8rem; font-weight: 900; color: #fff; }
+        .day-reward span { font-size: 0.4rem; display: block; color: var(--primary); }
 
         .big-day {
             grid-column: span 4;
@@ -138,8 +138,11 @@
         }
 
         @media (max-width: 500px) {
-            .streak-container { grid-template-columns: repeat(3, 1fr); }
-            .big-day { grid-column: span 3; padding: 1.5rem; }
+            .streak-container { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+            .header h1 { font-size: 1.8rem; }
+            .day-card { padding: 0.6rem 0.1rem; border-radius: 10px; }
+            .big-day { grid-column: span 5; padding: 1.2rem; }
+            .claim-section { padding: 1.5rem; }
         }
     </style>
 </head>
@@ -201,11 +204,11 @@
                     card.innerHTML = `
                         <div style="text-align: left;">
                             <div class="day-label" style="color:rgba(255,255,255,0.8)">MEGA DAY 30</div>
-                            <div class="day-reward" style="font-size:1.4rem">${reward}<span>BONUS PTS</span></div>
+                            <div class="day-reward" style="font-size:1.1rem">${reward}<span>BONUS PTS</span></div>
                         </div>
-                        <div style="font-size: 2rem;">💎</div>
+                        <div style="font-size: 1.5rem;">💎</div>
                     `;
-                    card.style.gridColumn = "span 2"; // Make the last one a bit wider
+                    card.style.gridColumn = "span 5"; // Make the last one full width
                 } else {
                     card.innerHTML = `
                         <div class="day-label">Day ${i}</div>
