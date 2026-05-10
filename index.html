@@ -435,7 +435,8 @@
             width: 95%;
             max-width: 800px;
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
+            gap: 15px;
             align-items: center;
             z-index: 100;
         }
@@ -510,10 +511,12 @@
             .top-nav { 
                 position: absolute;
                 top: 0.5rem;
-                gap: 5px; 
+                left: 50%;
+                transform: translateX(-50%);
+                gap: 8px; 
                 width: 100%;
                 padding: 0 10px;
-                justify-content: space-around;
+                justify-content: center;
             }
             
             .nav-pill { 
