@@ -549,25 +549,22 @@
                     </div>
                 </div>
 
-                <div class="main-actions" style="max-width: 1000px; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: stretch;">
-                    <a href="rewards.html" class="reward-banner">
+                <div class="main-actions" style="max-width: 1000px; width: 100%; display: flex; flex-direction: column; gap: 10px;">
+                    <a href="rewards.html" class="reward-banner" style="padding: 1rem;">
                         <span class="reward-tag">PRIZE POOL</span>
-                        <p style="font-size: 0.7rem; color: rgba(255,255,255,0.4);">SEASON ONE</p>
-                        <p style="font-size: 1.8rem; font-weight: 900; color: #ffd700; margin-top: 5px;">₹1,00,000</p>
+                        <p style="font-size: 0.7rem; color: rgba(255,255,255,0.4); margin: 5px 0;">SEASON ONE</p>
+                        <p style="font-size: 1.8rem; font-weight: 900; color: #ffd700;">₹1,00,000</p>
                     </a>
 
-                    <div style="display: flex; flex-direction: column; gap: 10px;">
-                        <div style="display: flex; gap: 10px; flex: 1;">
-                            <a href="leaderboard.html" class="btn-secondary" style="padding: 1rem; flex: 1;">LEADERBOARD</a>
-                            <a href="how-to-play.html" class="btn-secondary" style="padding: 1rem; flex: 1;">HOW TO PLAY</a>
-                        </div>
-                        <a href="dailyloginrewards.html" id="daily-btn" class="btn-secondary" style="border-color: #fff; color: #fff; padding: 1.2rem;">🎁 DAILY REWARDS</a>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
+                        <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
                     </div>
-
-                    <a href="refer.html" id="refer-btn" class="btn-secondary" style="border-color: var(--primary); color: var(--primary); padding: 1rem; display: flex; flex-direction: column; justify-content: center; font-size: 0.9rem;">
-                        <span>REFER & EARN</span>
-                        <span style="font-size: 0.7rem; opacity: 0.7; margin-top: 5px;">(+1000 PTS)</span>
-                    </a>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <a href="dailyloginrewards.html" id="daily-btn" class="btn-secondary" style="border-color: #fff; color: #fff;">🎁 REWARDS</a>
+                        <a href="refer.html" id="refer-btn" class="btn-secondary" style="border-color: var(--primary); color: var(--primary);">🤝 REFER</a>
+                    </div>
                 </div>
             </div>
         </div>
