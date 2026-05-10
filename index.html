@@ -548,6 +548,7 @@
                         <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
                         <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
                     </div>
+                    <a href="refer.html" class="btn-secondary" style="width: 100%; border-color: var(--primary); color: var(--primary); margin-top: 10px; display: block; text-decoration: none; text-align: center;">REFER & EARN (+1000 PTS)</a>
                 </div>
             </div>
         </div>
@@ -637,6 +638,15 @@
         };
         logTraffic();
 
+        // --- REFERRAL URL CAPTURE ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const referralCode = urlParams.get('ref');
+        if (referralCode && !localStorage.getItem('ps_username')) {
+            localStorage.setItem('ps_referrer', referralCode);
+            // Clean URL for aesthetics
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
         // Check Login State
         const checkLogin = async () => {
             // Fetch total players
@@ -708,12 +718,44 @@
                     authMsg.innerText = "INCORRECT PASSWORD";
                 }
             } else {
+                // --- NEW USER SIGNUP ---
                 const { error: insertError } = await supabase
                     .from('players')
                     .insert([{ username: user, password: pass, total_points: 0, high_score: 0, games_played: 0 }]);
                 
-                if (insertError) authMsg.innerText = "USERNAME TAKEN!";
-                else {
+                if (insertError) {
+                    authMsg.innerText = "USERNAME TAKEN!";
+                } else {
+                    // --- HANDLE REFERRAL ---
+                    const referrer = localStorage.getItem('ps_referrer');
+                    if (referrer && referrer !== user) {
+                        try {
+                            // 1. Log the referral
+                            await supabase.from('referrals').insert([{ 
+                                referrer_username: referrer, 
+                                referred_username: user 
+                            }]);
+                            
+                            // 2. Award 1000 points to referrer
+                            const { data: refPlayer } = await supabase
+                                .from('players')
+                                .select('total_points')
+                                .eq('username', referrer)
+                                .single();
+                            
+                            if (refPlayer) {
+                                await supabase
+                                    .from('players')
+                                    .update({ total_points: refPlayer.total_points + 1000 })
+                                    .eq('username', referrer);
+                            }
+                            
+                            localStorage.removeItem('ps_referrer');
+                        } catch (err) {
+                            console.error("Referral Sync Error:", err);
+                        }
+                    }
+
                     localStorage.setItem('ps_username', user);
                     window.location.href = 'play.html';
                 }

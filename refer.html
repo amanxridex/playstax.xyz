@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-adsense-account" content="ca-pub-9860246676848195">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9860246676848195"
+     crossorigin="anonymous"></script>
+    <title>Refer & Earn | PlayStax.xyz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6b00;
+            --secondary: #e65100;
+            --bg: #0d0b0a;
+            --card-bg: rgba(26, 13, 5, 0.5);
+            --glass-border: rgba(255, 107, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            background: radial-gradient(circle at top, #1a0d05 0%, #0d0b0a 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .header { text-align: center; margin-bottom: 2rem; margin-top: 2rem; }
+        .header h1 { font-size: 2.5rem; font-weight: 900; letter-spacing: -1px; text-transform: uppercase; }
+        .header h1 span { color: var(--primary); }
+        .header p { color: rgba(255,255,255,0.4); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 3px; }
+
+        .refer-card {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        }
+
+        .reward-bubble {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 1rem;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+        .reward-bubble h2 { font-size: 1.5rem; font-weight: 900; }
+        .reward-bubble p { font-size: 0.7rem; text-transform: uppercase; font-weight: 600; opacity: 0.9; }
+
+        .link-container {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #refer-link {
+            flex: 1;
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .copy-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .copy-btn:active { transform: scale(0.9); }
+
+        .share-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 2rem;
+        }
+        .share-btn {
+            padding: 0.8rem;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+        .share-btn:hover { transform: translateY(-2px); }
+        .whatsapp { background: #25D366; }
+        .twitter { background: #1DA1F2; }
+
+        .stats-section {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 2rem;
+        }
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0 1rem;
+        }
+        .stats-header h3 { font-size: 0.8rem; text-transform: uppercase; color: rgba(255,255,255,0.4); letter-spacing: 2px; }
+        .total-earned { color: var(--primary); font-weight: 900; font-size: 1.1rem; }
+
+        .history-list {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            font-size: 0.85rem;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-user { font-weight: 900; color: #fff; }
+        .history-time { color: rgba(255,255,255,0.3); font-size: 0.7rem; }
+
+        .btn-back {
+            margin-top: 3rem;
+            color: rgba(255,255,255,0.4);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #loading-msg { padding: 2rem; text-align: center; color: rgba(255,255,255,0.2); font-size: 0.8rem; }
+
+        @media (max-width: 500px) {
+            .header h1 { font-size: 2rem; }
+            .refer-card { padding: 1.5rem; border-radius: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>REFER & <span>EARN</span></h1>
+        <p>BUILD YOUR SQUAD & GET RICH</p>
+    </div>
+
+    <div class="refer-card">
+        <div class="reward-bubble">
+            <p>You Get</p>
+            <h2>1,000 PTS</h2>
+            <p>Per Referral</p>
+        </div>
+        
+        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 1rem;">Share your unique link below:</p>
+        
+        <div class="link-container">
+            <span id="refer-link">https://playstax.xyz?ref=loading...</span>
+            <button class="copy-btn" onclick="copyLink()">COPY</button>
+        </div>
+
+        <div class="share-grid">
+            <a href="#" id="wa-share" class="share-btn whatsapp" target="_blank">WHATSAPP</a>
+            <a href="#" id="tw-share" class="share-btn twitter" target="_blank">TWITTER</a>
+        </div>
+    </div>
+
+    <div class="stats-section">
+        <div class="stats-header">
+            <h3>REFERRAL HISTORY</h3>
+            <span class="total-earned" id="total-earned">0 PTS</span>
+        </div>
+        <div class="history-list" id="history-list">
+            <div id="loading-msg">Fetching your squad...</div>
+        </div>
+    </div>
+
+    <a href="index.html" class="btn-back">← BACK TO DASHBOARD</a>
+
+    <script type="module">
+        import { supabase } from './supabase-setup.js';
+
+        const username = localStorage.getItem('ps_username');
+        if (!username) window.location.href = 'index.html';
+
+        const referLink = `https://playstax.xyz?ref=${username}`;
+        document.getElementById('refer-link').innerText = referLink;
+
+        // Share Links
+        const shareText = `Bro, join me on PlayStax! 🚀 Stack blocks using your eyes and win real cash. Use my link to start: ${referLink}`;
+        document.getElementById('wa-share').href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+        document.getElementById('tw-share').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+
+        window.copyLink = () => {
+            navigator.clipboard.writeText(referLink);
+            const btn = document.querySelector('.copy-btn');
+            btn.innerText = "COPIED!";
+            setTimeout(() => btn.innerText = "COPY", 2000);
+        };
+
+        async function fetchReferrals() {
+            const list = document.getElementById('history-list');
+            const totalEl = document.getElementById('total-earned');
+
+            const { data, error } = await supabase
+                .from('referrals')
+                .select('*')
+                .eq('referrer_username', username)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                list.innerHTML = `<div id="loading-msg">Sync error. Try again later.</div>`;
+                return;
+            }
+
+            if (data.length === 0) {
+                list.innerHTML = `<div id="loading-msg">No referrals yet. Start sharing!</div>`;
+                return;
+            }
+
+            list.innerHTML = "";
+            totalEl.innerText = `${(data.length * 1000).toLocaleString()} PTS`;
+
+            data.forEach(ref => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                const time = new Date(ref.created_at).toLocaleDateString('en-US', { 
+                    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+                });
+                item.innerHTML = `
+                    <span class="history-user">${ref.referred_username}</span>
+                    <span class="history-time">${time}</span>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        fetchReferrals();
+    </script>
+</body>
+</html>
