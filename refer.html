@@ -19,7 +19,10 @@
             --glass-border: rgba(255, 107, 0, 0.1);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
         body {
             font-family: 'Outfit', sans-serif;
@@ -31,7 +34,13 @@
             flex-direction: column;
             align-items: center;
             padding: 2rem 1rem;
+            opacity: 0;
+            transform: scale(1.02);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
         }
+
+        body.loaded { opacity: 1; transform: scale(1); }
+        body.exiting { opacity: 0; transform: scale(0.98); }
 
         .header { text-align: center; margin-bottom: 2rem; margin-top: 2rem; }
         .header h1 { font-size: 2.5rem; font-weight: 900; letter-spacing: -1px; text-transform: uppercase; }
@@ -203,6 +212,17 @@
 
     <a href="index.html" class="btn-back">← BACK TO DASHBOARD</a>
 
+    <script>
+        window.addEventListener('DOMContentLoaded', () => { document.body.classList.add('loaded'); });
+        document.addEventListener('click', e => {
+            const anchor = e.target.closest('a');
+            if (anchor && anchor.href && anchor.href.includes(window.location.hostname) && !anchor.target) {
+                e.preventDefault();
+                document.body.classList.add('exiting');
+                setTimeout(() => { window.location.href = anchor.href; }, 400);
+            }
+        });
+    </script>
     <script type="module">
         import { supabase } from './supabase-setup.js';
 

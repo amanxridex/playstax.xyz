@@ -550,6 +550,22 @@
     </style>
 
     <script>
+        // --- PAGE TRANSITION ENGINE ---
+        window.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('loaded');
+        });
+
+        // Intercept all local links for smooth exit
+        document.addEventListener('click', e => {
+            const anchor = e.target.closest('a');
+            if (anchor && anchor.href && anchor.href.includes(window.location.hostname) && !anchor.target) {
+                e.preventDefault();
+                const target = anchor.href;
+                document.body.classList.add('exiting');
+                setTimeout(() => { window.location.href = target; }, 400);
+            }
+        });
+
         // --- ADVANCED SECURITY SHIELD ---
         
         // 1. Disable Right Click
