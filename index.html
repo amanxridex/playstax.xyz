@@ -53,10 +53,9 @@
             background: radial-gradient(circle at center, #1a0d05 0%, #0d0b0a 100%);
             display: flex;
             justify-content: center;
-            align-items: flex-start;
+            align-items: center;
             min-height: 100vh;
-            overflow-x: hidden;
-            overflow-y: auto;
+            overflow: hidden; /* No scrolling for desktop as requested */
             font-family: 'Outfit', sans-serif;
             color: #fff;
         }
@@ -65,13 +64,13 @@
             text-align: center;
             z-index: 10;
             width: 100%;
-            max-width: 900px;
-            padding: 10rem 2rem 5rem 2rem;
+            max-width: 1000px;
+            padding: 2rem;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            min-height: 100vh;
+            justify-content: center;
+            height: 100vh;
         }
 
         .main-grid {
@@ -303,6 +302,55 @@
             text-transform: uppercase;
         }
 
+        /* --- Desktop Grid Layout --- */
+        .desktop-action-grid {
+            display: grid;
+            grid-template-columns: 120px 1fr 200px;
+            grid-template-rows: auto auto;
+            grid-template-areas: 
+                "prize leader how refer"
+                "prize daily daily refer";
+            gap: 15px;
+            width: 100%;
+            margin-top: 2rem;
+        }
+
+        .vertical-prize {
+            grid-area: prize;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, #ffd700 0%, #ff6b00 100%);
+            color: #000;
+            padding: 1.5rem 0.5rem;
+            border-radius: 40px;
+            font-weight: 900;
+            text-decoration: none;
+            box-shadow: 0 0 30px rgba(255, 107, 0, 0.3);
+        }
+
+        .vertical-prize .tag { font-size: 0.6rem; letter-spacing: 2px; writing-mode: vertical-lr; transform: rotate(180deg); margin-bottom: 10px; opacity: 0.8; }
+        .vertical-prize .amount { font-size: 1.2rem; writing-mode: vertical-lr; transform: rotate(180deg); }
+
+        .btn-leader { grid-area: leader; }
+        .btn-how { grid-area: how; }
+        .btn-daily { grid-area: daily; }
+        .btn-refer { 
+            grid-area: refer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 900;
+            transition: all 0.3s;
+        }
+        .btn-refer:hover { background: var(--primary); color: #000; }
+
         @keyframes drift {
             from { transform: translate(0, 0); }
             to { transform: translate(10%, 10%); }
@@ -378,6 +426,9 @@
         }
 
         @media (max-width: 600px) {
+            .desktop-action-grid { display: none; }
+            .main-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+
             html, body {
                 overflow-x: hidden !important;
                 height: auto;
@@ -551,7 +602,23 @@
                     </div>
                 </div>
 
-                <div class="main-actions" style="max-width: 1000px; width: 100%; display: flex; flex-direction: column; gap: 10px;">
+                <!-- Desktop Grid Layout -->
+                <div class="desktop-action-grid">
+                    <a href="rewards.html" class="vertical-prize">
+                        <span class="tag">PRIZE POOL</span>
+                        <span class="amount">₹1,00,000</span>
+                    </a>
+                    <a href="leaderboard.html" class="btn-secondary btn-leader">LEADERBOARD</a>
+                    <a href="how-to-play.html" class="btn-secondary btn-how">HOW TO PLAY</a>
+                    <a href="dailyloginrewards.html" class="btn-secondary btn-daily" style="border-color: #fff; color: #fff;">🎁 DAILY REWARDS</a>
+                    <a href="refer.html" class="btn-refer">
+                        <span>🤝</span>
+                        <span style="font-size: 0.8rem; letter-spacing: 2px;">REFER</span>
+                    </a>
+                </div>
+
+                <!-- Mobile Column Layout -->
+                <div class="main-actions mobile-only">
                     <a href="rewards.html" class="reward-banner" style="padding: 1rem;">
                         <span class="reward-tag">PRIZE POOL</span>
                         <p style="font-size: 0.7rem; color: rgba(255,255,255,0.4); margin: 5px 0;">SEASON ONE</p>
