@@ -55,7 +55,7 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            overflow: hidden; /* No scrolling for desktop as requested */
+            overflow-x: hidden; /* Global horizontal lock */
             font-family: 'Outfit', sans-serif;
             color: #fff;
         }
@@ -304,6 +304,10 @@
 
         .main-actions { display: none; } /* Hide mobile version by default on desktop */
 
+        @media (min-width: 601px) {
+            body { overflow: hidden; } /* Lock desktop only */
+        }
+
         /* --- Desktop Grid Layout --- */
         .desktop-action-grid {
             display: grid;
@@ -465,13 +469,14 @@
             
             .landing-container { 
                 padding: 1rem; 
-                width: 100vw;
+                width: 100%;
                 min-height: 100vh;
                 display: flex;
                 flex-direction: column;
                 justify-content: flex-start;
                 align-items: center;
                 padding-top: 6rem;
+                overflow-x: hidden;
             }
 
             .main-grid { 
