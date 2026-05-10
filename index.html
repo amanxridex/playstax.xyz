@@ -302,6 +302,8 @@
             text-transform: uppercase;
         }
 
+        .main-actions { display: none; } /* Hide mobile version by default on desktop */
+
         /* --- Desktop Grid Layout --- */
         .desktop-action-grid {
             display: grid;
@@ -427,7 +429,7 @@
 
         @media (max-width: 600px) {
             .desktop-action-grid { display: none; }
-            .main-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+            .main-actions { display: flex !important; flex-direction: column; gap: 10px; width: 100%; }
 
             html, body {
                 overflow-x: hidden !important;
