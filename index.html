@@ -638,6 +638,25 @@
         };
         logTraffic();
 
+        // --- ANTI-FARMING DEVICE FINGERPRINT ---
+        const generateDeviceID = async () => {
+            const data = [
+                navigator.userAgent,
+                navigator.language,
+                window.screen.width + "x" + window.screen.height,
+                new Date().getTimezoneOffset(),
+                navigator.hardwareConcurrency || 'unknown'
+            ].join('|');
+            
+            // Simple hash function
+            let hash = 0;
+            for (let i = 0; i < data.length; i++) {
+                hash = ((hash << 5) - hash) + data.charCodeAt(i);
+                hash |= 0;
+            }
+            return "stax_" + Math.abs(hash).toString(16);
+        };
+
         // --- REFERRAL URL CAPTURE ---
         const urlParams = new URLSearchParams(window.location.search);
         const referralCode = urlParams.get('ref');
@@ -727,35 +746,59 @@
                 }
             } else {
                 // --- NEW USER SIGNUP ---
+                const deviceID = await generateDeviceID();
+
                 const { error: insertError } = await supabase
                     .from('players')
-                    .insert([{ username: user, password: pass, total_points: 0, high_score: 0, games_played: 0 }]);
+                    .insert([{ 
+                        username: user, 
+                        password: pass, 
+                        total_points: 0, 
+                        high_score: 0, 
+                        games_played: 0,
+                        device_id: deviceID
+                    }]);
                 
                 if (insertError) {
                     authMsg.innerText = "USERNAME TAKEN!";
                 } else {
-                    // --- HANDLE REFERRAL ---
+                    // --- HANDLE REFERRAL (With Fraud Protection) ---
                     const referrer = localStorage.getItem('ps_referrer');
                     if (referrer && referrer !== user) {
                         try {
-                            // 1. Log the referral
-                            await supabase.from('referrals').insert([{ 
-                                referrer_username: referrer, 
-                                referred_username: user 
-                            }]);
-                            
-                            // 2. Award 1000 points to referrer
-                            const { data: refPlayer } = await supabase
+                            // 1. Check if this device has already been used for a signup
+                            // We look for OTHER players with the same deviceID
+                            const { data: dupeDevice } = await supabase
                                 .from('players')
-                                .select('total_points')
-                                .eq('username', referrer)
-                                .single();
-                            
-                            if (refPlayer) {
-                                await supabase
+                                .select('username')
+                                .eq('device_id', deviceID)
+                                .neq('username', user) // Don't count the user we just created
+                                .limit(1);
+
+                            if (dupeDevice && dupeDevice.length > 0) {
+                                console.warn("Referral Blocked: Device already used for another account.");
+                                authMsg.innerText = "ACCOUNT CREATED (Referral bonus blocked: Duplicate device detected)";
+                                authMsg.style.color = "#ffa500";
+                            } else {
+                                // 2. Log the referral
+                                await supabase.from('referrals').insert([{ 
+                                    referrer_username: referrer, 
+                                    referred_username: user 
+                                }]);
+                                
+                                // 3. Award 1000 points to referrer
+                                const { data: refPlayer } = await supabase
                                     .from('players')
-                                    .update({ total_points: refPlayer.total_points + 1000 })
-                                    .eq('username', referrer);
+                                    .select('total_points')
+                                    .eq('username', referrer)
+                                    .single();
+                                
+                                if (refPlayer) {
+                                    await supabase
+                                        .from('players')
+                                        .update({ total_points: refPlayer.total_points + 1000 })
+                                        .eq('username', referrer);
+                                }
                             }
                             
                             localStorage.removeItem('ps_referrer');
@@ -765,7 +808,7 @@
                     }
 
                     localStorage.setItem('ps_username', user);
-                    window.location.href = 'play.html';
+                    setTimeout(() => window.location.href = 'play.html', dupeDevice?.length > 0 ? 3000 : 0);
                 }
             }
         };
