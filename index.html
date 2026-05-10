@@ -304,58 +304,97 @@
 
         .main-actions { display: none; } /* Hide mobile version by default on desktop */
 
-        @media (min-width: 601px) {
-            body { overflow: hidden; } /* Lock desktop only */
-        }
-
         /* --- Desktop Grid Layout --- */
         .desktop-action-grid {
             display: grid;
-            grid-template-columns: 120px 1fr 200px;
-            grid-template-rows: auto auto;
+            grid-template-columns: 100px 300px 150px 100px;
+            grid-template-rows: 100px 100px;
             grid-template-areas: 
                 "prize leader how refer"
                 "prize daily daily refer";
             gap: 15px;
-            width: 100%;
-            margin-top: 2rem;
+            width: auto;
+            margin-top: 3rem;
+            justify-content: center;
         }
 
         .vertical-prize {
             grid-area: prize;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(180deg, #ffd700 0%, #ff6b00 100%);
-            color: #000;
-            padding: 1.5rem 0.5rem;
-            border-radius: 40px;
-            font-weight: 900;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 107, 0, 0.3);
+            border-radius: 50px;
+            overflow: hidden;
             text-decoration: none;
-            box-shadow: 0 0 30px rgba(255, 107, 0, 0.3);
+            transition: all 0.3s;
         }
 
-        .vertical-prize .tag { font-size: 0.6rem; letter-spacing: 2px; writing-mode: vertical-lr; transform: rotate(180deg); margin-bottom: 10px; opacity: 0.8; }
-        .vertical-prize .amount { font-size: 1.2rem; writing-mode: vertical-lr; transform: rotate(180deg); }
+        .vertical-prize .tag-part {
+            background: #ffd700;
+            color: #000;
+            padding: 1rem 0;
+            font-size: 0.6rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            writing-mode: vertical-lr;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .vertical-prize .amount-part {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 1rem 0;
+        }
+        .vertical-prize .amount-part span:first-child { font-size: 0.5rem; opacity: 0.4; margin-bottom: 5px; writing-mode: vertical-lr; }
+        .vertical-prize .amount-part span:last-child { font-size: 1.1rem; font-weight: 900; color: #ffd700; writing-mode: vertical-lr; }
+
+        .btn-desktop {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .btn-desktop:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-3px); border-color: var(--primary); }
 
         .btn-leader { grid-area: leader; }
         .btn-how { grid-area: how; }
-        .btn-daily { grid-area: daily; }
-        .btn-refer { 
+        .btn-daily { 
+            grid-area: daily; 
+            border: 1px solid #fff; /* White border as in screenshot */
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .vertical-refer {
             grid-area: refer;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            border: 2px solid var(--primary);
-            color: var(--primary);
-            border-radius: 30px;
+            border: 1px solid var(--primary);
+            border-radius: 50px;
             text-decoration: none;
-            font-weight: 900;
+            color: var(--primary);
             transition: all 0.3s;
+            gap: 15px;
         }
-        .btn-refer:hover { background: var(--primary); color: #000; }
+        .vertical-refer:hover { background: var(--primary); color: #000; }
+        .vertical-refer span { writing-mode: vertical-lr; font-weight: 900; letter-spacing: 3px; font-size: 0.8rem; }
 
         @keyframes drift {
             from { transform: translate(0, 0); }
@@ -612,15 +651,17 @@
                 <!-- Desktop Grid Layout -->
                 <div class="desktop-action-grid">
                     <a href="rewards.html" class="vertical-prize">
-                        <span class="tag">PRIZE POOL</span>
-                        <span class="amount">₹1,00,000</span>
+                        <div class="tag-part">PRIZE POOL</div>
+                        <div class="amount-part">
+                            <span>SEASON ONE</span>
+                            <span>₹1,00,000</span>
+                        </div>
                     </a>
-                    <a href="leaderboard.html" class="btn-secondary btn-leader">LEADERBOARD</a>
-                    <a href="how-to-play.html" class="btn-secondary btn-how">HOW TO PLAY</a>
-                    <a href="dailyloginrewards.html" class="btn-secondary btn-daily" style="border-color: #fff; color: #fff;">🎁 DAILY REWARDS</a>
-                    <a href="refer.html" class="btn-refer">
-                        <span>🤝</span>
-                        <span style="font-size: 0.8rem; letter-spacing: 2px;">REFER</span>
+                    <a href="leaderboard.html" class="btn-desktop btn-leader">LEADERBOARD</a>
+                    <a href="how-to-play.html" class="btn-desktop btn-how">HOW TO PLAY</a>
+                    <a href="dailyloginrewards.html" class="btn-desktop btn-daily">🎁 DAILY REWARDS</a>
+                    <a href="refer.html" class="vertical-refer">
+                        <span>🤝 REFER</span>
                     </a>
                 </div>
 
