@@ -430,14 +430,15 @@
         .top-nav {
             position: fixed;
             top: 2rem;
-            left: 50%;
-            transform: translateX(-50%);
+            left: 0;
+            right: 0;
+            margin: 0 auto;
             display: flex;
             justify-content: center;
             gap: 15px;
             align-items: center;
             z-index: 100;
-            width: fit-content;
+            width: max-content;
         }
 
         .nav-pill {
@@ -510,10 +511,11 @@
             .top-nav { 
                 position: absolute;
                 top: 0.5rem;
-                left: 50%;
-                transform: translateX(-50%);
+                left: 0;
+                right: 0;
+                margin: 0 auto;
                 gap: 8px; 
-                width: fit-content;
+                width: max-content;
                 justify-content: center;
             }
             
