@@ -63,35 +63,39 @@
         .landing-container {
             text-align: center;
             z-index: 10;
-            width: 95%;
-            max-width: 1200px;
+            width: 100%;
+            max-width: 1400px;
             padding: 2rem;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
+            min-height: 100vh;
         }
 
         .main-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 0.8fr;
-            gap: 5rem;
-            width: 100%;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            margin-top: 4rem;
+            gap: 3rem;
+            width: 100%;
+            margin-top: 2rem;
         }
 
         .left-side {
-            text-align: left;
+            text-align: center;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            align-items: center;
         }
 
         .right-side {
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
-            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            width: 100%;
+            max-width: 900px;
         }
 
         .hero-logo {
@@ -157,8 +161,8 @@
         }
 
         .main-actions {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 1.2rem;
             width: 100%;
         }
@@ -534,22 +538,25 @@
 
             <!-- Right Side: Rewards & Actions -->
             <div class="right-side">
-                <a href="rewards.html" class="reward-banner">
-                    <span class="reward-tag">PRIZE POOL</span>
-                    <p>SEASON ONE REWARDS <span>WIN ₹1,00,000</span></p>
-                    <span class="reward-link">CLICK FOR INFO →</span>
-                </a>
-
-                <div class="main-cta">
+                <div class="main-cta" style="width: 100%; max-width: 400px; margin-bottom: 2rem;">
                     <button id="play-btn" class="btn-play" style="width: 100%;">START STACKING</button>
                 </div>
+
                 <div class="main-actions">
-                    <div class="action-row">
-                        <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
-                        <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
+                    <a href="rewards.html" class="reward-banner" style="grid-column: span 1; padding: 1.5rem;">
+                        <span class="reward-tag">PRIZE POOL</span>
+                        <p>SEASON ONE <span>₹1,00,000</span></p>
+                    </a>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div class="action-row">
+                            <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
+                            <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
+                        </div>
+                        <a href="dailyloginrewards.html" id="daily-btn" class="btn-secondary" style="border-color: #fff; color: #fff;">🎁 DAILY REWARDS</a>
                     </div>
-                    <a href="dailyloginrewards.html" id="daily-btn" class="btn-secondary" style="width: 100%; border-color: #fff; color: #fff; margin-top: 10px; display: block; text-decoration: none; text-align: center;">🎁 DAILY REWARDS</a>
-                    <a href="refer.html" id="refer-btn" class="btn-secondary" style="width: 100%; border-color: var(--primary); color: var(--primary); margin-top: 10px; display: block; text-decoration: none; text-align: center;">REFER & EARN (+1000 PTS)</a>
+
+                    <a href="refer.html" id="refer-btn" class="btn-secondary" style="border-color: var(--primary); color: var(--primary); height: 100%;">REFER & EARN (+1000 PTS)</a>
                 </div>
             </div>
         </div>
