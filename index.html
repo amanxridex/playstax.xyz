@@ -114,48 +114,48 @@
         .hero-subtitle {
             color: rgba(255, 255, 255, 0.4);
             font-weight: 300;
-            letter-spacing: 6px;
-            margin-bottom: 4rem;
-            font-size: 0.8rem;
+            letter-spacing: 4px;
+            margin-bottom: 2rem;
+            font-size: 0.7rem;
             text-transform: uppercase;
         }
 
         .stats-grid {
             display: flex;
             justify-content: center;
-            gap: 1.5rem;
+            gap: 1rem;
             width: auto;
-            margin: 1rem 0 2rem 0;
+            margin: 0.5rem 0 1.5rem 0;
         }
 
         .stat-card {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 1rem 2rem;
-            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            border-radius: 15px;
             backdrop-filter: blur(20px);
-            min-width: 140px;
+            min-width: 100px;
         }
 
         .stat-card:hover {
-            transform: translateY(-10px);
+            transform: translateY(-5px);
             background: rgba(255, 255, 255, 0.06);
             border-color: var(--primary);
         }
 
         .stat-value {
             display: block;
-            font-size: 2.2rem;
+            font-size: 1.4rem;
             font-weight: 900;
             color: var(--primary);
-            margin-bottom: 0.2rem;
+            margin-bottom: 0.1rem;
             line-height: 1;
         }
 
         .stat-label {
-            font-size: 0.6rem;
+            font-size: 0.5rem;
             color: rgba(255, 255, 255, 0.3);
-            letter-spacing: 2px;
+            letter-spacing: 1px;
             text-transform: uppercase;
             font-weight: 800;
         }
@@ -174,16 +174,16 @@
         }
 
         .btn-play {
-            padding: 1.8rem;
-            font-size: 1.4rem;
+            padding: 1.2rem;
+            font-size: 1.1rem;
             font-weight: 900;
             background: var(--primary);
             color: #000;
             border: none;
-            border-radius: 30px;
+            border-radius: 20px;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 15px 45px rgba(255, 107, 0, 0.4);
+            box-shadow: 0 10px 30px rgba(255, 107, 0, 0.4);
             text-decoration: none;
             text-align: center;
             text-transform: uppercase;
@@ -196,13 +196,13 @@
         }
 
         .btn-secondary {
-            padding: 1.4rem;
-            font-size: 1rem;
+            padding: 0.8rem;
+            font-size: 0.8rem;
             font-weight: 800;
             background: rgba(255, 255, 255, 0.04);
             color: #fff;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 30px;
+            border-radius: 20px;
             cursor: pointer;
             transition: all 0.3s;
             text-align: center;
@@ -699,8 +699,9 @@
                 // Fetch stats and rank
                 const { data } = await supabase.from('players').select('*').eq('username', savedUser).single();
                 if (data) {
-                    document.getElementById('user-games').innerText = data.games_played || 0;
-                    document.getElementById('user-points').innerText = data.total_points || 0;
+                    document.getElementById('stats-container').style.display = 'flex';
+                    document.getElementById('user-played').innerText = data.games_played || 0;
+                    document.getElementById('user-points').innerText = (data.total_points || 0).toLocaleString();
                     
                     // Calculate Rank
                     const { count: rankCount } = await supabase
@@ -713,6 +714,7 @@
             } else {
                 welcomeMsg.innerText = "GUEST ACCESS";
                 logoutBtn.classList.add('hidden');
+                document.getElementById('stats-container').style.display = 'none';
             }
         };
 
