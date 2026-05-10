@@ -562,8 +562,11 @@
             if (e.ctrlKey && e.keyCode == 85) return false; // View Source
         };
 
-        // 3. DevTools Heuristic Detection
+        // 3. DevTools Heuristic Detection (Desktop Only)
         setInterval(() => {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            if (isMobile) return; // Skip check on mobile to avoid false positives
+
             const widthThreshold = window.outerWidth - window.innerWidth > 160;
             const heightThreshold = window.outerHeight - window.innerHeight > 160;
             if (widthThreshold || heightThreshold) {
