@@ -22,19 +22,6 @@ body, html {
     height: 100vh;
     overflow: hidden;
     background-color: var(--dark-bg);
-    opacity: 0; /* Base state for transition */
-    transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    transform: scale(1.02);
-}
-
-body.loaded {
-    opacity: 1;
-    transform: scale(1);
-}
-
-body.exiting {
-    opacity: 0;
-    transform: scale(0.98);
 }
 
 * {
