@@ -548,6 +548,7 @@
                         <a href="leaderboard.html" class="btn-secondary">LEADERBOARD</a>
                         <a href="how-to-play.html" class="btn-secondary">HOW TO PLAY</a>
                     </div>
+                    <a href="dailyloginrewards.html" id="daily-btn" class="btn-secondary" style="width: 100%; border-color: #fff; color: #fff; margin-top: 10px; display: block; text-decoration: none; text-align: center;">🎁 DAILY REWARDS</a>
                     <a href="refer.html" id="refer-btn" class="btn-secondary" style="width: 100%; border-color: var(--primary); color: var(--primary); margin-top: 10px; display: block; text-decoration: none; text-align: center;">REFER & EARN (+1000 PTS)</a>
                 </div>
             </div>
@@ -716,6 +717,14 @@
                 e.preventDefault();
                 authOverlay.classList.remove('hidden');
                 authMsg.innerText = "LOGIN TO GET YOUR REFERRAL LINK";
+            }
+        };
+
+        document.getElementById('daily-btn').onclick = (e) => {
+            if (!localStorage.getItem('ps_username')) {
+                e.preventDefault();
+                authOverlay.classList.remove('hidden');
+                authMsg.innerText = "LOGIN TO CLAIM DAILY REWARDS";
             }
         };
 
