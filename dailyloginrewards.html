@@ -246,7 +246,7 @@
                 
                 if (diffDays === 0) {
                     canClaim = false;
-                    statusEl.innerHTML = "Come back tomorrow for your next reward!";
+                    startCountdown();
                     claimBtn.innerText = "ALREADY CLAIMED";
                     claimBtn.disabled = true;
                 } else {
@@ -276,6 +276,30 @@
                 if (day < nextDay) card.classList.add('claimed');
                 if (day === nextDay) card.classList.add('active');
             });
+        }
+
+        function startCountdown() {
+            const updateTimer = () => {
+                const now = new Date();
+                const tomorrow = new Date();
+                tomorrow.setHours(24, 0, 0, 0); // Next midnight
+                
+                const diff = tomorrow - now;
+                
+                if (diff <= 0) {
+                    location.reload();
+                    return;
+                }
+                
+                const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
+                const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+                const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+                
+                statusEl.innerHTML = `Next Reward in: <span style="font-family: monospace; font-size: 1.2rem; color: #fff;">${h}:${m}:${s}</span>`;
+            };
+            
+            updateTimer();
+            setInterval(updateTimer, 1000);
         }
 
         claimBtn.onclick = async () => {
