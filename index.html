@@ -378,13 +378,13 @@
 
         @media (max-width: 600px) {
             html, body {
-                overflow: hidden !important;
-                height: 100%;
+                overflow-x: hidden !important;
+                height: auto;
                 width: 100%;
-                position: fixed;
             }
             
             .top-nav { 
+                position: absolute;
                 top: 0.5rem;
                 gap: 5px; 
                 width: 100%;
@@ -412,11 +412,12 @@
             .landing-container { 
                 padding: 1rem; 
                 width: 100vw;
-                height: 100vh;
+                min-height: 100vh;
                 display: flex;
                 flex-direction: column;
-                justify-content: center;
+                justify-content: flex-start;
                 align-items: center;
+                padding-top: 6rem;
             }
 
             .main-grid { 
