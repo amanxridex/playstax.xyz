@@ -471,12 +471,12 @@
         }
 
         @media (max-width: 600px) {
-            .desktop-action-grid { display: none; }
+            .desktop-action-grid { display: none !important; }
             .main-actions { display: flex !important; flex-direction: column; gap: 10px; width: 100%; }
 
             html, body {
                 overflow-x: hidden !important;
-                height: auto;
+                position: relative;
                 width: 100%;
             }
             
@@ -518,31 +518,21 @@
                 overflow-x: hidden;
             }
 
-            .main-grid { 
-                grid-template-columns: 1fr; 
-                gap: 1.5rem; 
-                margin-top: 5rem;
-                width: 100%;
-                text-align: center;
-            }
-
-            .left-side {
-                text-align: center;
-                align-items: center;
-            }
-
-            .hero-logo { font-size: 3rem; }
-            .hero-subtitle { font-size: 0.6rem; letter-spacing: 3px; margin-bottom: 2rem; }
+            .hero-logo { font-size: 2.2rem; letter-spacing: -2px; }
+            .hero-subtitle { font-size: 0.55rem; letter-spacing: 2px; margin-bottom: 1rem; }
             
             .stats-grid { 
-                gap: 0.5rem; 
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 5px; 
                 width: 100%; 
-                max-width: 320px; 
+                max-width: 400px; 
                 margin: 0 auto;
             }
             
-            .stat-card { padding: 0.8rem 0.5rem; border-radius: 20px; }
-            .stat-value { font-size: 1.4rem; }
+            .stat-card { padding: 0.6rem 0.2rem; border-radius: 12px; min-width: 0; }
+            .stat-value { font-size: 0.9rem; }
+            .stat-label { font-size: 0.45rem; }
             
             .right-side {
                 width: 100%;
