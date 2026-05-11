@@ -667,6 +667,8 @@ async function triggerGameOver() {
             return;
         }
 
+        console.log(`[DB SYNC] Target ID: ${p.id} | Adding Points: ${score}`);
+        
         const newHigh = Math.max(Number(p.high_score) || 0, Number(score));
         const { data: updateData, error: updateError } = await supabase
             .from('players')
@@ -676,15 +678,15 @@ async function triggerGameOver() {
                 games_played: Number(p.games_played || 0) + 1,
                 last_active: new Date().toISOString()
             })
-            .ilike('username', currentUsername)
+            .eq('id', p.id)
             .select();
         
         if (updateError || !updateData || updateData.length === 0) {
-            console.error("Stats Update Error:", updateError?.message || "No rows updated (Username mismatch?)");
-            statusEl.innerText = "SYNC FAILED: USER NOT FOUND IN DB";
+            console.error("Stats Update Error:", updateError?.message || "No rows affected");
+            statusEl.innerText = `SYNC FAILED: ${updateError?.message || 'NO MATCH'}`;
         } else {
             statusEl.innerText = "SESSION SAVED & STATS UPDATED!";
-            console.log("Database updated successfully:", updateData[0]);
+            console.log("[DB SYNC] Success. New Total:", updateData[0].total_points);
         }
     }
 }
