@@ -176,8 +176,8 @@ function initPhysics() {
     world = new CANNON.World();
     world.gravity.set(0, -20, 0);
     world.broadphase = new CANNON.NaiveBroadphase();
-    world.solver.iterations = 20; 
-    physicsMaterial = new CANNON.Material('blockMaterial');
+    world.solver.iterations = 10; // Optimized for performance
+    world.allowSleep = true; // LAG KILLER: Sleep inactive blocks
     const contactMaterial = new CANNON.ContactMaterial(physicsMaterial, physicsMaterial, {
         friction: 1.0, 
         restitution: 0.0,
@@ -414,6 +414,9 @@ function dropBlock() {
     const body = new CANNON.Body({ mass, material: physicsMaterial });
     body.addShape(new CANNON.Box(new CANNON.Vec3(blockWidth/2, blockHeight/2, blockDepth/2)));
     body.position.copy(currentBlock.position);
+    body.allowSleep = true;
+    body.sleepSpeedLimit = 0.1;
+    body.sleepTimeLimit = 1;
     
     world.addBody(body);
     blocks.push({ mesh: currentBlock, body: body });
@@ -626,12 +629,12 @@ function animate() {
     smoothedHighestY += (highestY - smoothedHighestY) * 0.05;
     towerLight.position.y = smoothedHighestY + 20;
     
-    const cameraDist = 22 + (score * 0.5);
+    const cameraDist = Math.min(60, 22 + (score * 0.2)); // Cap camera distance for better aiming
     camera.position.x += (cameraDist - camera.position.x) * 0.05;
     camera.position.z += (cameraDist - camera.position.z) * 0.05;
-    camera.position.y += ((smoothedHighestY + 20) - camera.position.y) * 0.05;
+    camera.position.y += ((smoothedHighestY + 15) - camera.position.y) * 0.05;
     
-    const lookTargetY = isNaN(smoothedHighestY) ? 0 : (smoothedHighestY - 2);
+    const lookTargetY = isNaN(smoothedHighestY) ? 0 : (smoothedHighestY + 2);
     camera.lookAt(0, lookTargetY, 0);
 
     // --- Dynamic Environment Scaling (Anti-Blackout) ---
