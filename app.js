@@ -620,9 +620,10 @@ async function triggerGameOver() {
     
     if (currentUsername) {
         statusEl.innerText = "SYNCING PLAYER PROFILE...";
-        
-        // 1. Create a new session record
-        await supabase
+        console.log(`Syncing score ${score} for ${currentUsername}`);
+
+        // 1. Create a new session record (Game History)
+        const { error: sessionError } = await supabase
             .from('sessions')
             .insert([{ 
                 username: currentUsername, 
@@ -630,20 +631,39 @@ async function triggerGameOver() {
                 created_at: new Date().toISOString() 
             }]);
 
-        // 2. Update aggregate player stats
-        const { data: p } = await supabase.from('players').select('*').eq('username', currentUsername).single();
-        if (p) {
-            const newHigh = Math.max(p.high_score || 0, score);
-            const { error } = await supabase
-                .from('players')
-                .update({
-                    total_points: (p.total_points || 0) + score,
-                    high_score: newHigh,
-                    games_played: (p.games_played || 0) + 1
-                })
-                .eq('username', currentUsername);
-            
-            if (!error) statusEl.innerText = "SESSION SAVED & STATS UPDATED!";
+        if (sessionError) {
+            console.error("Session Sync Error:", sessionError.message);
+        }
+
+        // 2. Update aggregate player stats (Points & High Score)
+        const { data: p, error: fetchError } = await supabase
+            .from('players')
+            .select('id, total_points, high_score, games_played')
+            .eq('username', currentUsername)
+            .single();
+
+        if (fetchError) {
+            console.error("Player Fetch Error:", fetchError.message);
+            statusEl.innerText = "ERROR: PLAYER NOT FOUND";
+            return;
+        }
+
+        const newHigh = Math.max(p.high_score || 0, score);
+        const { error: updateError } = await supabase
+            .from('players')
+            .update({
+                total_points: (p.total_points || 0) + score,
+                high_score: newHigh,
+                games_played: (p.games_played || 0) + 1
+            })
+            .eq('username', currentUsername);
+        
+        if (updateError) {
+            console.error("Stats Update Error:", updateError.message);
+            statusEl.innerText = "SYNC FAILED (CHECK CONSOLE)";
+        } else {
+            statusEl.innerText = "SESSION SAVED & STATS UPDATED!";
+            console.log("Database updated successfully.");
         }
     }
 }
