@@ -625,14 +625,20 @@ function animate() {
     blocks.forEach(b => {
         b.mesh.position.copy(b.body.position);
         b.mesh.quaternion.copy(b.body.quaternion);
-        if (b.body.position.y > maxY && Math.abs(b.body.velocity.y) < 0.1) maxY = b.body.position.y;
+        // STABLE PILLAR: Ignore blocks with high vertical velocity to find a stable top
+        if (b.body.position.y > maxY && b.body.position.y < (smoothedHighestY + 10)) {
+            maxY = b.body.position.y;
+        }
         
         // GAME OVER: Catch blocks as soon as they fall below the base level (-5)
         if (b.body.position.y < -5.5 && !isGameOver) triggerGameOver();
     });
 
     highestY = maxY + (blockHeight / 2);
-    smoothedHighestY += (highestY - smoothedHighestY) * 0.05;
+    // STABLE PILLAR: Ultra-heavy smoothing (0.01) to kill all flickering
+    if (!isNaN(highestY)) {
+        smoothedHighestY += (highestY - smoothedHighestY) * 0.01;
+    }
     towerLight.position.y = smoothedHighestY + 20;
     
     const cameraDist = Math.min(60, 22 + (score * 0.2)); 
@@ -640,7 +646,7 @@ function animate() {
     camera.position.z += (cameraDist - camera.position.z) * 0.03;
     camera.position.y += ((smoothedHighestY + 15) - camera.position.y) * 0.03;
     
-    const lookTargetY = isNaN(smoothedHighestY) ? 0 : (smoothedHighestY + 2);
+    const lookTargetY = isNaN(smoothedHighestY) ? 0 : (smoothedHighestY + 1);
     camera.lookAt(0, lookTargetY, 0);
 
     // --- Dynamic Environment Scaling (Anti-Blackout) ---
