@@ -661,19 +661,20 @@ async function triggerGameOver() {
             .eq('username', currentUsername)
             .single();
 
-        if (fetchError) {
-            console.error("Player Fetch Error:", fetchError.message);
+        if (fetchError || !p) {
+            console.error("Player Sync Error:", fetchError?.message || "Player record not found");
             statusEl.innerText = "ERROR: PLAYER NOT FOUND";
             return;
         }
 
-        const newHigh = Math.max(p.high_score || 0, score);
+        const newHigh = Math.max(Number(p.high_score) || 0, Number(score));
         const { error: updateError } = await supabase
             .from('players')
             .update({
-                total_points: (p.total_points || 0) + score,
-                high_score: newHigh,
-                games_played: (p.games_played || 0) + 1
+                total_points: Number(p.total_points || 0) + Number(score),
+                high_score: Number(newHigh),
+                games_played: Number(p.games_played || 0) + 1,
+                last_active: new Date().toISOString()
             })
             .eq('username', currentUsername);
         
