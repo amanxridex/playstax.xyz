@@ -451,6 +451,13 @@
             align-items: center;
             gap: 10px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .nav-pill.syncing {
+            background: rgba(0, 255, 100, 0.1) !important;
+            border-color: #00ff64 !important;
+            box-shadow: 0 0 20px rgba(0, 255, 100, 0.2);
         }
 
         .nav-pill.center {
@@ -862,6 +869,9 @@
                 logoutBtn.classList.remove('hidden');
                 
                 // Fetch stats and rank
+                const pill = document.querySelector('.nav-pill:last-child');
+                pill.classList.add('syncing');
+                
                 const { data } = await supabase.from('players').select('*').ilike('username', savedUser).single();
                 if (data) {
                     document.getElementById('stats-container').style.display = 'flex';
@@ -876,6 +886,7 @@
                     
                     document.getElementById('user-rank').innerText = `#${(rankCount || 0) + 1}`;
                 }
+                setTimeout(() => pill.classList.remove('syncing'), 1000);
             } else {
                 welcomeMsg.innerText = "GUEST ACCESS";
                 logoutBtn.classList.add('hidden');
@@ -1013,6 +1024,9 @@
         };
 
         checkLogin();
+        
+        // Force refresh when coming back to the tab
+        window.onfocus = checkLogin;
     </script>
     <script>
         // --- Holographic 3D Tilt Effect ---
