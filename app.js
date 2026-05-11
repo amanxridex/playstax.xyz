@@ -482,20 +482,23 @@ function onFaceResults(results) {
     const landmarks = results.multiFaceLandmarks[0];
     if (!landmarks) return;
 
-    // --- NEXT-LEVEL HOLOGRAPHIC MESH ---
-    userCtx.lineWidth = 0.5;
-    userCtx.strokeStyle = "rgba(255, 107, 0, 0.4)";
+    // --- CYBER-OVERLORD HOLOGRAPHIC MESH ---
+    userCtx.lineWidth = 1.0;
+    userCtx.strokeStyle = "rgba(255, 130, 0, 0.6)";
+    userCtx.shadowBlur = 8;
+    userCtx.shadowColor = "#ff8200";
     
-    // Core Tesselation (Simplified for Cyber-Style)
-    const meshIndices = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+    // High-Density Tesselation
+    const meshIndices = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109, 10, 151, 337, 299, 333, 298, 301, 368, 387, 388, 466, 260, 259, 257, 258, 286, 414, 463, 341, 256, 252, 253, 254, 339, 31, 228, 229, 230, 231, 232, 233, 245, 465, 464, 413, 441, 442, 443, 444, 445, 342, 446];
     userCtx.beginPath();
     meshIndices.forEach((idx, i) => {
         const p = landmarks[idx];
-        if (i === 0) userCtx.moveTo(p.x * userCanvas.width, p.y * userCanvas.height);
+        if (!p) return;
+        if (i % 5 === 0) userCtx.moveTo(p.x * userCanvas.width, p.y * userCanvas.height);
         else userCtx.lineTo(p.x * userCanvas.width, p.y * userCanvas.height);
     });
-    userCtx.closePath();
     userCtx.stroke();
+    userCtx.shadowBlur = 0; 
 
     // Pulse Frame
     const faceTop = landmarks[10], faceBot = landmarks[152];
@@ -522,8 +525,11 @@ function onFaceResults(results) {
     if (mouthOpenFeedbackTimer > 0) {
         userCtx.save();
         userCtx.scale(-1, 1);
-        userCtx.fillStyle = "#00ff64";
-        userCtx.font = "bold 28px Outfit";
+        const gPulse = Math.abs(Math.sin(Date.now() * 0.02));
+        userCtx.fillStyle = `rgba(0, 255, 100, ${0.5 + gPulse * 0.5})`;
+        userCtx.shadowBlur = 20 * gPulse;
+        userCtx.shadowColor = "#00ff64";
+        userCtx.font = "bold 32px Outfit";
         userCtx.textAlign = "center";
         userCtx.fillText("NEURAL DROP COMMAND", -userCanvas.width / 2, userCanvas.height - 60);
         userCtx.restore();
@@ -550,6 +556,18 @@ function onFaceResults(results) {
     if (currentBlock && !isLocked && !isNaN(angle)) {
         currentBlock.rotation.y = angle * 2.5; 
         shadowGuide.rotation.z = angle * 2.5;
+        
+        // Tilt Indicator HUD
+        userCtx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+        userCtx.beginPath();
+        userCtx.arc(midX, midY - fh/2 - 20, 40, Math.PI, 0);
+        userCtx.stroke();
+        
+        userCtx.strokeStyle = "#ff8200";
+        userCtx.lineWidth = 3;
+        userCtx.beginPath();
+        userCtx.arc(midX, midY - fh/2 - 20, 40, -Math.PI/2, -Math.PI/2 + angle * 2);
+        userCtx.stroke();
     }
 
     if (mouthOpen) {
