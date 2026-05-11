@@ -681,9 +681,12 @@ async function triggerGameOver() {
             .eq('id', p.id)
             .select();
         
-        if (updateError || !updateData || updateData.length === 0) {
-            console.error("Stats Update Error:", updateError?.message || "No rows affected");
-            statusEl.innerText = `SYNC FAILED: ${updateError?.message || 'NO MATCH'}`;
+        if (updateError) {
+            console.error("Stats Update Error:", updateError.message);
+            statusEl.innerText = `SYNC ERROR: ${updateError.message}`;
+        } else if (!updateData || updateData.length === 0) {
+            console.warn("RLS BLOCK DETECTED: Update successful but 0 rows changed.");
+            statusEl.innerText = "SYNC FAILED: CHECK RLS POLICIES!";
         } else {
             statusEl.innerText = "SESSION SAVED & STATS UPDATED!";
             console.log("[DB SYNC] Success. New Total:", updateData[0].total_points);
