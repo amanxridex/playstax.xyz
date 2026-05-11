@@ -131,7 +131,8 @@ let smoothedHighestY = -4.5;
 // Timer State
 let blockTimer = 5.0; 
 let eyesWereOpen = true; 
-let blinkFeedbackTimer = 0; 
+let mouthOpenFeedbackTimer = 0; 
+let autoDropTimer = 1.5; // Continuous Rhythm Mode (Seconds)
 
 // Global Variables (Three.js & Cannon.js)
 let world, scene, camera, renderer, physicsMaterial, towerLight;
@@ -302,10 +303,10 @@ function spawnCurrentBlock() {
         currentBlockType = 'standard';
         
         // Milestone Messages
-        if (score > 0 && score % 10 === 0) {
             notify(`LEVEL ${Math.floor(score/10)} REACHED!`, "milestone");
         }
-        statusEl.innerText = "TARGET ACQUIRED • BLINK TO DROP";
+        statusEl.innerText = "AUTO-DROPPING... OPEN MOUTH TO FAST-DROP";
+        autoDropTimer = 1.5; // Reset rhythm timer
     }
 
 
@@ -356,7 +357,7 @@ function lockAndDrop() {
     
     timerBar.style.transform = `scaleX(0)`;
     timerText.innerText = "0.00s";
-    blinkFeedbackTimer = 30; 
+    mouthOpenFeedbackTimer = 30; 
 
     setTimeout(() => { if (currentBlock && !isGameOver) dropBlock(); }, 800);
 }
@@ -479,62 +480,21 @@ function onFaceResults(results) {
     const rightDist = Math.abs(rightTop.y - rightBot.y);
     const eyesOpen = leftDist > 0.012 || rightDist > 0.012;
 
-    const indicatorColor = (eyesOpen && blinkFeedbackTimer === 0) ? "#ff6b00" : "#ffffff";
-    userCtx.strokeStyle = indicatorColor;
-    userCtx.lineWidth = 3;
-    userCtx.shadowBlur = 15;
-    userCtx.shadowColor = indicatorColor;
-    
-    userCtx.shadowBlur = 0; 
-
-    // --- NEW: 3D TECH CUBE FRAME ---
-    const faceTop = landmarks[10], faceBot = landmarks[152];
-    const faceLeft = landmarks[234], faceRight = landmarks[454];
-    
-    const faceWidth = Math.abs(faceRight.x - faceLeft.x) * userCanvas.width;
-    const faceHeight = Math.abs(faceBot.y - faceTop.y) * userCanvas.height;
-    const midX = landmarks[1].x * userCanvas.width;
-    const midY = landmarks[1].y * userCanvas.height;
-    
-    // --- ADVANCED AR HUD (Eyes & Nose Target) ---
+    // --- CLEAN AR HUD (Box Only) ---
     userCtx.lineWidth = 2;
-    userCtx.shadowBlur = 10;
-    userCtx.shadowColor = "#ff6b00";
+    userCtx.strokeStyle = "rgba(255, 107, 0, 0.8)";
     
-    // Left Eye Circle
-    const lx = landmarks[159].x * userCanvas.width;
-    const ly = landmarks[159].y * userCanvas.height;
-    userCtx.beginPath();
-    userCtx.arc(lx, ly, 15, 0, Math.PI * 2);
-    userCtx.stroke();
-    
-    // Right Eye Circle
-    const rx = landmarks[386].x * userCanvas.width;
-    const ry = landmarks[386].y * userCanvas.height;
-    userCtx.beginPath();
-    userCtx.arc(rx, ry, 15, 0, Math.PI * 2);
-    userCtx.stroke();
-    
-    // Nose Crosshair (+)
-    const nx = landmarks[1].x * userCanvas.width;
-    const ny = landmarks[1].y * userCanvas.height;
-    userCtx.beginPath();
-    userCtx.moveTo(nx - 10, ny); userCtx.lineTo(nx + 10, ny);
-    userCtx.moveTo(nx, ny - 10); userCtx.lineTo(nx, ny + 10);
-    userCtx.stroke();
-    
-    // 3D Pulse Frame
+    // Pulse Effect for Frame
     const pulse = Math.abs(Math.sin(Date.now() * 0.01));
     const fw = faceWidth * (0.8 + pulse * 0.05);
     const fh = faceHeight * (0.8 + pulse * 0.05);
-    userCtx.strokeStyle = `rgba(255, 107, 0, ${0.5 + pulse * 0.5})`;
     userCtx.strokeRect(midX - fw/2, midY - fh/2, fw, fh);
     
     // Depth Frame
     const bw = fw * 0.7, bh = fh * 0.7;
     const offX = (midX - userCanvas.width/2) * 0.15;
     const offY = (midY - userCanvas.height/2) * 0.15;
-    userCtx.strokeStyle = "rgba(255, 107, 0, 0.4)";
+    userCtx.strokeStyle = "rgba(255, 107, 0, 0.3)";
     userCtx.strokeRect(midX - bw/2 + offX, midY - bh/2 + offY, bw, bh);
     
     // Connection Lines
@@ -546,24 +506,30 @@ function onFaceResults(results) {
     userCtx.stroke();
     // --------------------------------
 
-    if (blinkFeedbackTimer > 0) {
+    if (mouthOpenFeedbackTimer > 0) {
         userCtx.save();
         userCtx.scale(-1, 1);
-        userCtx.fillStyle = "#ff0000";
+        userCtx.fillStyle = "#00ff64";
         userCtx.font = "bold 28px Outfit";
         userCtx.textAlign = "center";
-        userCtx.fillText("EYE BLINK DETECTED", -userCanvas.width / 2, userCanvas.height - 60);
+        userCtx.fillText("MOUTH DROP ACTIVATED", -userCanvas.width / 2, userCanvas.height - 60);
         userCtx.restore();
-        blinkFeedbackTimer--;
+        mouthOpenFeedbackTimer--;
     }
 
     if (isLocked) return;
 
+    // Mouth Open Detection (Aah!)
+    const upperLip = landmarks[13];
+    const lowerLip = landmarks[14];
+    const mouthDist = Math.abs(upperLip.y - lowerLip.y);
+    const mouthOpen = mouthDist > 0.05; 
+
     const nose = landmarks[1];
     rawHandX = (0.5 - nose.x) * 25; 
-    rawHandZ = (nose.y - 0.5) * 25; // Vertical movement maps to depth!
+    rawHandZ = (nose.y - 0.5) * 25; 
 
-    if (!eyesOpen && eyesWereOpen) {
+    if (mouthOpen) {
         lockAndDrop();
     }
     eyesWereOpen = eyesOpen;
@@ -584,14 +550,8 @@ function animate() {
     });
 
     if (currentBlock && !isLocked) {
-        blockTimer -= dt;
-        if (blockTimer <= 0) { blockTimer = 0; lockAndDrop(); }
-        timerBar.style.transform = `scaleX(${blockTimer / 5})`; 
-        timerText.innerText = blockTimer.toFixed(2) + "s";
-        if (blockTimer < 1.5) { 
-            timerText.style.color = "#ff0000";
-            timerBar.style.background = "#ff0000";
-        }
+        autoDropTimer -= dt;
+        if (autoDropTimer <= 0) { autoDropTimer = 0; lockAndDrop(); }
     }
 
     if (!isLocked) {
