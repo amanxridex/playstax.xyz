@@ -164,6 +164,7 @@ function init() {
             spawnCurrentBlock();
         }, 3000);
 
+        console.log("PlayStax System: V2.5 Stable Loaded");
         animate();
     } catch (e) {
         statusEl.innerText = `Init Error: ${e.message}`;
@@ -545,7 +546,7 @@ function onFaceResults(results) {
     rawHandX = (0.5 - nose.x) * 25; 
     rawHandZ = (nose.y - 0.5) * 25; 
 
-    if (currentBlock && !isLocked) {
+    if (currentBlock && !isLocked && !isNaN(angle)) {
         currentBlock.rotation.y = angle * 2.5; 
         shadowGuide.rotation.z = angle * 2.5;
     }
@@ -611,7 +612,8 @@ function animate() {
     camera.position.z += (cameraDist - camera.position.z) * 0.05;
     camera.position.y += ((smoothedHighestY + 20) - camera.position.y) * 0.05;
     
-    camera.lookAt(0, smoothedHighestY - 2, 0);
+    const lookTargetY = isNaN(smoothedHighestY) ? 0 : (smoothedHighestY - 2);
+    camera.lookAt(0, lookTargetY, 0);
 
     // --- Dynamic Environment Scaling (Anti-Blackout) ---
     // Increase fog distance and light intensity as the player climbs
