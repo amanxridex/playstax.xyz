@@ -304,6 +304,7 @@ function spawnCurrentBlock() {
         currentBlockType = 'standard';
         
         // Milestone Messages
+        if (score > 0 && score % 10 === 0) {
             notify(`LEVEL ${Math.floor(score/10)} REACHED!`, "milestone");
         }
         statusEl.innerText = "AUTO-DROPPING... OPEN MOUTH TO FAST-DROP";
