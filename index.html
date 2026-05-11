@@ -1037,5 +1037,19 @@
 
         checkLogin();
     </script>
+    <script>
+        // --- Holographic 3D Tilt Effect ---
+        const container = document.querySelector('.landing-container');
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 25;
+            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            container.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+
+        // Initialize animations on load
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+        });
+    </script>
 </body>
 </html>

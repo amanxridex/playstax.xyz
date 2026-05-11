@@ -61,6 +61,25 @@ function playPerfectSound() {
     osc.stop(audioCtx.currentTime + 0.2);
 }
 
+// --- AI Voice Narrator (Crazy Feature) ---
+const NARRATOR = {
+    enabled: true,
+    hypes: ["UNSTOPPABLE!", "GODLIKE!", "YOU ARE THE STACK KING!", "ABSOLUTELY INSANE!", "LEGENDARY!", "PURE TALENT!"],
+    roasts: ["Really? My grandma stacks better.", "Ouch, that's embarrassing.", "Are you even trying?", "Delete the game, bro.", "Maybe try a puzzle next time?", "Pathetic."],
+    
+    speak(text, pitch = 1) {
+        if (!this.enabled || !window.speechSynthesis) return;
+        window.speechSynthesis.cancel(); // Stop current speech
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.pitch = pitch;
+        msg.rate = 1.1;
+        window.speechSynthesis.speak(msg);
+    },
+    
+    hype() { this.speak(this.hypes[Math.floor(Math.random() * this.hypes.length)], 1.5); },
+    roast() { this.speak(this.roasts[Math.floor(Math.random() * this.roasts.length)], 0.5); }
+};
+
 // DOM Elements
 const videoElement = document.getElementById('webcam');
 const canvasElement = document.getElementById('game-canvas');
@@ -97,6 +116,8 @@ let score = 0;
 let combo = 0;
 let isGameOver = false;
 let isLocked = false; 
+let isOverdrive = false;
+let scoreMultiplier = 1;
 let currentBlock = null;
 let currentBlockType = 'standard'; 
 let shadowGuide = null; 
@@ -368,20 +389,25 @@ function dropBlock() {
         currentBlock.position.x = lastBlock.body.position.x;
         currentBlock.position.z = lastBlock.body.position.z;
 
-        // Combo Score Bonus: +5 points for every 5 perfects
+        // Combo Score Bonus
+        if (combo % 3 === 0) NARRATOR.hype();
+        
+        // Trigger Overdrive at 5 Perfects
+        if (combo === 5) {
+            enterOverdrive();
+        }
+
         if (combo % 5 === 0) {
             score += 5;
             notify("✨ PERFECT STREAK: +5 BONUS!", "success");
-            // Also reward with a slight size increase that STAYS
             blockWidth = Math.min(6.0, blockWidth + 0.2);
             blockDepth = Math.min(6.0, blockDepth + 0.2);
         }
     } else {
+        if (combo > 5) exitOverdrive();
         combo = 0;
         comboBadge.classList.add('hidden');
         playImpactSound(1 + score * 0.05);
-        
-        // REMOVED SLICING LOGIC: Block size now stays the same for standard hits!
     }
 
     const mass = currentBlockType === 'sticky' ? 15 : 4.0; 
@@ -392,11 +418,31 @@ function dropBlock() {
     world.addBody(body);
     blocks.push({ mesh: currentBlock, body: body });
     
-    // CORRECTED SCORE LOGIC: Constant increment + bonuses
-    score += 1;
-    if (currentBlockType === 'gold') score += 10;
+    // Score Logic with Multiplier
+    let pointsToAdd = 1;
+    if (currentBlockType === 'gold') pointsToAdd = 10;
     
+    score += (pointsToAdd * scoreMultiplier);
     scoreEl.innerText = score;
+
+    function enterOverdrive() {
+        isOverdrive = true;
+        scoreMultiplier = 10;
+        document.body.classList.add('overdrive-active');
+        NARRATOR.speak("OVERDRIVE ACTIVATED! 10X POINTS START NOW!", 2);
+        notify("⚡ OVERDRIVE: 10X POINTS!", "powerup");
+        
+        setTimeout(() => {
+            if (isOverdrive) exitOverdrive();
+        }, 10000); // 10 second duration
+    }
+
+    function exitOverdrive() {
+        isOverdrive = false;
+        scoreMultiplier = 1;
+        document.body.classList.remove('overdrive-active');
+        notify("Overdrive Ended", "info");
+    }
 
     currentBlock = null;
     setTimeout(() => { if(!isGameOver) spawnCurrentBlock(); }, 600);
@@ -567,6 +613,7 @@ function animate() {
 async function triggerGameOver() {
     if (isGameOver) return;
     isGameOver = true;
+    NARRATOR.roast();
     gameOverScreen.classList.remove('hidden');
     gameScorePanel.classList.add('hidden');
     finalScoreEl.innerText = score;
