@@ -137,7 +137,7 @@ let blinkFeedbackTimer = 0;
 let world, scene, camera, renderer, physicsMaterial, towerLight;
 let rawHandX = 0, rawHandZ = 0;
 let targetHandX = 0, targetHandZ = 0;
-const handLerpFactor = 0.1;
+const handLerpFactor = 0.25; // Snappier tracking (Hyper-Drive)
 
 // Player State
 let currentUsername = localStorage.getItem('ps_username');
@@ -284,19 +284,12 @@ function spawnCurrentBlock() {
     if (isGameOver) return;
     isLocked = false;
     
-    // Dynamic Timer: Starts easier (6s), gets faster after 20 blocks
-    let baseTime = 6.0;
-    if (score > 20) baseTime = 5.0;
-    if (score > 50) baseTime = 4.0;
-    if (score > 80) baseTime = 3.0;
-    
-    blockTimer = baseTime;
+    blockTimer = 999; // Effectively disabled for Hyper-Drive
     eyesWereOpen = false; 
 
-    timerBar.style.transform = `scaleX(1)`;
-    timerText.innerText = blockTimer.toFixed(2) + "s";
-    timerText.style.color = "var(--primary)";
-    timerBar.style.background = "var(--primary)";
+    // Hide timer elements for cleaner Fast-Forward UI
+    timerBar.style.display = 'none';
+    timerText.style.display = 'none';
 
     const rand = Math.random();
     if (score > 3 && rand < 0.2) {
@@ -449,7 +442,7 @@ function dropBlock() {
     }
 
     currentBlock = null;
-    setTimeout(() => { if(!isGameOver) spawnCurrentBlock(); }, 600);
+    setTimeout(() => { if(!isGameOver) spawnCurrentBlock(); }, 150); // Hyper-Fast spawning
 }
 
 function initMediaPipe() {
@@ -503,20 +496,48 @@ function onFaceResults(results) {
     const midX = landmarks[1].x * userCanvas.width;
     const midY = landmarks[1].y * userCanvas.height;
     
-    // Front Frame
-    const fw = faceWidth * 0.8, fh = faceHeight * 0.8;
-    userCtx.strokeStyle = "rgba(255, 107, 0, 0.8)";
+    // --- ADVANCED AR HUD (Eyes & Nose Target) ---
     userCtx.lineWidth = 2;
+    userCtx.shadowBlur = 10;
+    userCtx.shadowColor = "#ff6b00";
+    
+    // Left Eye Circle
+    const lx = landmarks[159].x * userCanvas.width;
+    const ly = landmarks[159].y * userCanvas.height;
+    userCtx.beginPath();
+    userCtx.arc(lx, ly, 15, 0, Math.PI * 2);
+    userCtx.stroke();
+    
+    // Right Eye Circle
+    const rx = landmarks[386].x * userCanvas.width;
+    const ry = landmarks[386].y * userCanvas.height;
+    userCtx.beginPath();
+    userCtx.arc(rx, ry, 15, 0, Math.PI * 2);
+    userCtx.stroke();
+    
+    // Nose Crosshair (+)
+    const nx = landmarks[1].x * userCanvas.width;
+    const ny = landmarks[1].y * userCanvas.height;
+    userCtx.beginPath();
+    userCtx.moveTo(nx - 10, ny); userCtx.lineTo(nx + 10, ny);
+    userCtx.moveTo(nx, ny - 10); userCtx.lineTo(nx, ny + 10);
+    userCtx.stroke();
+    
+    // 3D Pulse Frame
+    const pulse = Math.abs(Math.sin(Date.now() * 0.01));
+    const fw = faceWidth * (0.8 + pulse * 0.05);
+    const fh = faceHeight * (0.8 + pulse * 0.05);
+    userCtx.strokeStyle = `rgba(255, 107, 0, ${0.5 + pulse * 0.5})`;
     userCtx.strokeRect(midX - fw/2, midY - fh/2, fw, fh);
     
-    // Back Frame (Perspective)
+    // Depth Frame
     const bw = fw * 0.7, bh = fh * 0.7;
-    const offX = (midX - userCanvas.width/2) * 0.1;
-    const offY = (midY - userCanvas.height/2) * 0.1;
-    userCtx.strokeStyle = "rgba(255, 107, 0, 0.3)";
+    const offX = (midX - userCanvas.width/2) * 0.15;
+    const offY = (midY - userCanvas.height/2) * 0.15;
+    userCtx.strokeStyle = "rgba(255, 107, 0, 0.4)";
     userCtx.strokeRect(midX - bw/2 + offX, midY - bh/2 + offY, bw, bh);
     
-    // Connection Lines (Corner depth)
+    // Connection Lines
     userCtx.beginPath();
     userCtx.moveTo(midX - fw/2, midY - fh/2); userCtx.lineTo(midX - bw/2 + offX, midY - bh/2 + offY);
     userCtx.moveTo(midX + fw/2, midY - fh/2); userCtx.lineTo(midX + bw/2 + offX, midY - bh/2 + offY);
