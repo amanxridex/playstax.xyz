@@ -138,7 +138,9 @@ let autoDropTimer = 1.5; // Continuous Rhythm Mode (Seconds)
 let world, scene, camera, renderer, physicsMaterial, towerLight;
 let rawHandX = 0, rawHandZ = 0;
 let targetHandX = 0, targetHandZ = 0;
-const handLerpFactor = 0.25; // Snappier tracking (Hyper-Drive)
+const handLerpFactor = 0.15; // Balanced for speed and stability
+let smoothedNoseX = 0.5, smoothedNoseY = 0.5;
+const noseFilter = 0.85; // 85% old, 15% new (Heavy smoothing)
 
 // Player State
 let currentUsername = localStorage.getItem('ps_username');
@@ -554,8 +556,11 @@ function onFaceResults(results) {
     const angle = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x);
     
     const nose = landmarks[1];
-    rawHandX = (0.5 - nose.x) * 25; 
-    rawHandZ = (nose.y - 0.5) * 25; 
+    smoothedNoseX = (smoothedNoseX * noseFilter) + (nose.x * (1 - noseFilter));
+    smoothedNoseY = (smoothedNoseY * noseFilter) + (nose.y * (1 - noseFilter));
+
+    rawHandX = (0.5 - smoothedNoseX) * 25; 
+    rawHandZ = (smoothedNoseY - 0.5) * 25; 
 
     if (currentBlock && !isLocked && !isNaN(angle)) {
         currentBlock.rotation.y = angle * 2.5; 
@@ -613,7 +618,7 @@ function animate() {
         }
         shadowGuide.position.x = currentBlock.position.x;
         shadowGuide.position.z = currentBlock.position.z;
-        shadowGuide.position.y = highestY + 0.51; 
+        shadowGuide.position.y = smoothedHighestY + 0.55; 
     }
 
     let maxY = -5;
@@ -630,10 +635,10 @@ function animate() {
     smoothedHighestY += (highestY - smoothedHighestY) * 0.05;
     towerLight.position.y = smoothedHighestY + 20;
     
-    const cameraDist = Math.min(60, 22 + (score * 0.2)); // Cap camera distance for better aiming
-    camera.position.x += (cameraDist - camera.position.x) * 0.05;
-    camera.position.z += (cameraDist - camera.position.z) * 0.05;
-    camera.position.y += ((smoothedHighestY + 15) - camera.position.y) * 0.05;
+    const cameraDist = Math.min(60, 22 + (score * 0.2)); 
+    camera.position.x += (cameraDist - camera.position.x) * 0.03; // Smoother (0.03 instead of 0.05)
+    camera.position.z += (cameraDist - camera.position.z) * 0.03;
+    camera.position.y += ((smoothedHighestY + 15) - camera.position.y) * 0.03;
     
     const lookTargetY = isNaN(smoothedHighestY) ? 0 : (smoothedHighestY + 2);
     camera.lookAt(0, lookTargetY, 0);
