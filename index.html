@@ -862,7 +862,7 @@
                 logoutBtn.classList.remove('hidden');
                 
                 // Fetch stats and rank
-                const { data } = await supabase.from('players').select('*').eq('username', savedUser).single();
+                const { data } = await supabase.from('players').select('*').ilike('username', savedUser).single();
                 if (data) {
                     document.getElementById('stats-container').style.display = 'flex';
                     document.getElementById('user-played').innerText = data.games_played || 0;

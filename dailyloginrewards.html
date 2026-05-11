@@ -317,7 +317,7 @@
             const { data: player } = await supabase
                 .from('players')
                 .select('total_points')
-                .eq('username', username)
+                .ilike('username', username)
                 .single();
 
             const newTotal = (player.total_points || 0) + reward;
@@ -325,11 +325,12 @@
             const { error } = await supabase
                 .from('players')
                 .update({
-                    total_points: newTotal,
-                    current_streak: nextStreak,
-                    last_claim_date: todayStr
+                    total_points: Number(newTotal),
+                    current_streak: Number(nextStreak),
+                    last_claim_date: todayStr,
+                    last_active: new Date().toISOString()
                 })
-                .eq('username', username);
+                .ilike('username', username);
 
             if (error) {
                 alert("Sync error. Please try again.");

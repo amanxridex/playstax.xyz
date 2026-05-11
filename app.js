@@ -658,7 +658,7 @@ async function triggerGameOver() {
         const { data: p, error: fetchError } = await supabase
             .from('players')
             .select('id, total_points, high_score, games_played')
-            .eq('username', currentUsername)
+            .ilike('username', currentUsername)
             .single();
 
         if (fetchError || !p) {
@@ -676,7 +676,7 @@ async function triggerGameOver() {
                 games_played: Number(p.games_played || 0) + 1,
                 last_active: new Date().toISOString()
             })
-            .eq('username', currentUsername.toLowerCase())
+            .ilike('username', currentUsername)
             .select();
         
         if (updateError || !updateData || updateData.length === 0) {
