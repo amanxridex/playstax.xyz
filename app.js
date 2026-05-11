@@ -209,8 +209,12 @@ function initThree() {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-    const hemiLight = new THREE.HemisphereLight(0xff6b00, 0x1a0d05, 0.4);
+    const hemiLight = new THREE.HemisphereLight(0xff6b00, 0x1a0d05, 0.5);
     scene.add(hemiLight);
+
+    // Dynamic Fog Reference
+    scene.fog = new THREE.Fog(0x0d0b0a, 20, 150); 
+
 
     towerLight = new THREE.PointLight(0xffffff, 1, 80);
     towerLight.position.set(10, 20, 10);
@@ -607,6 +611,21 @@ function animate() {
     camera.position.y += ((smoothedHighestY + 20) - camera.position.y) * 0.05;
     
     camera.lookAt(0, smoothedHighestY - 2, 0);
+
+    // --- Dynamic Environment Scaling (Anti-Blackout) ---
+    // Increase fog distance and light intensity as the player climbs
+    if (scene.fog) {
+        scene.fog.far = 150 + (score * 2);
+        scene.fog.near = 30 + (score * 0.5);
+    }
+    
+    // Boost lights for high-altitude visibility
+    const lightBoost = Math.min(1.5, 0.4 + (score * 0.005));
+    scene.children.forEach(child => {
+        if (child.isAmbientLight) child.intensity = lightBoost;
+        if (child.isPointLight) child.intensity = 1 + (score * 0.01);
+    });
+
     renderer.render(scene, camera);
 }
 
