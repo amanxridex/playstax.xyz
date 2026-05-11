@@ -450,7 +450,12 @@ function initMediaPipe() {
     const faceMesh = new FaceMesh({
         locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
     });
-    faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: false, minDetectionConfidence: 0.4, minTrackingConfidence: 0.4 });
+    faceMesh.setOptions({ 
+        maxNumFaces: 1, 
+        refineLandmarks: true, // Ultra-precision enabled
+        minDetectionConfidence: 0.5, 
+        minTrackingConfidence: 0.5 
+    });
     faceMesh.onResults(onFaceResults);
     new Camera(videoElement, {
         onFrame: async () => { await faceMesh.send({image: videoElement}); },
@@ -461,6 +466,7 @@ function initMediaPipe() {
 function onFaceResults(results) {
     userCtx.clearRect(0, 0, userCanvas.width, userCanvas.height);
     
+    // Grid Effect
     userCtx.strokeStyle = "rgba(255, 107, 0, 0.05)";
     userCtx.lineWidth = 1;
     for(let i=0; i<userCanvas.width; i+=40) {
@@ -474,37 +480,42 @@ function onFaceResults(results) {
     const landmarks = results.multiFaceLandmarks[0];
     if (!landmarks) return;
 
-    const leftTop = landmarks[159], leftBot = landmarks[145];
-    const rightTop = landmarks[386], rightBot = landmarks[374];
-    const leftDist = Math.abs(leftTop.y - leftBot.y);
-    const rightDist = Math.abs(rightTop.y - rightBot.y);
-    const eyesOpen = leftDist > 0.012 || rightDist > 0.012;
-
-    // --- CLEAN AR HUD (Box Only) ---
-    userCtx.lineWidth = 2;
-    userCtx.strokeStyle = "rgba(255, 107, 0, 0.8)";
+    // --- NEXT-LEVEL HOLOGRAPHIC MESH ---
+    userCtx.lineWidth = 0.5;
+    userCtx.strokeStyle = "rgba(255, 107, 0, 0.4)";
     
-    // Pulse Effect for Frame
+    // Core Tesselation (Simplified for Cyber-Style)
+    const meshIndices = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+    userCtx.beginPath();
+    meshIndices.forEach((idx, i) => {
+        const p = landmarks[idx];
+        if (i === 0) userCtx.moveTo(p.x * userCanvas.width, p.y * userCanvas.height);
+        else userCtx.lineTo(p.x * userCanvas.width, p.y * userCanvas.height);
+    });
+    userCtx.closePath();
+    userCtx.stroke();
+
+    // Pulse Frame
+    const faceTop = landmarks[10], faceBot = landmarks[152];
+    const faceLeft = landmarks[234], faceRight = landmarks[454];
+    const faceWidth = Math.abs(faceRight.x - faceLeft.x) * userCanvas.width;
+    const faceHeight = Math.abs(faceBot.y - faceTop.y) * userCanvas.height;
+    const midX = landmarks[1].x * userCanvas.width;
+    const midY = landmarks[1].y * userCanvas.height;
+
     const pulse = Math.abs(Math.sin(Date.now() * 0.01));
     const fw = faceWidth * (0.8 + pulse * 0.05);
     const fh = faceHeight * (0.8 + pulse * 0.05);
+    userCtx.lineWidth = 2;
+    userCtx.strokeStyle = `rgba(255, 107, 0, ${0.4 + pulse * 0.4})`;
     userCtx.strokeRect(midX - fw/2, midY - fh/2, fw, fh);
-    
-    // Depth Frame
-    const bw = fw * 0.7, bh = fh * 0.7;
-    const offX = (midX - userCanvas.width/2) * 0.15;
-    const offY = (midY - userCanvas.height/2) * 0.15;
-    userCtx.strokeStyle = "rgba(255, 107, 0, 0.3)";
-    userCtx.strokeRect(midX - bw/2 + offX, midY - bh/2 + offY, bw, bh);
-    
-    // Connection Lines
+
+    // Scanline Effect
+    const scanY = (Date.now() * 0.2) % userCanvas.height;
+    userCtx.strokeStyle = "rgba(255, 107, 0, 0.2)";
     userCtx.beginPath();
-    userCtx.moveTo(midX - fw/2, midY - fh/2); userCtx.lineTo(midX - bw/2 + offX, midY - bh/2 + offY);
-    userCtx.moveTo(midX + fw/2, midY - fh/2); userCtx.lineTo(midX + bw/2 + offX, midY - bh/2 + offY);
-    userCtx.moveTo(midX - fw/2, midY + fh/2); userCtx.lineTo(midX - bw/2 + offX, midY + bh/2 + offY);
-    userCtx.moveTo(midX + fw/2, midY + fh/2); userCtx.lineTo(midX + bw/2 + offX, midY + bh/2 + offY);
+    userCtx.moveTo(0, scanY); userCtx.lineTo(userCanvas.width, scanY);
     userCtx.stroke();
-    // --------------------------------
 
     if (mouthOpenFeedbackTimer > 0) {
         userCtx.save();
@@ -512,27 +523,36 @@ function onFaceResults(results) {
         userCtx.fillStyle = "#00ff64";
         userCtx.font = "bold 28px Outfit";
         userCtx.textAlign = "center";
-        userCtx.fillText("MOUTH DROP ACTIVATED", -userCanvas.width / 2, userCanvas.height - 60);
+        userCtx.fillText("NEURAL DROP COMMAND", -userCanvas.width / 2, userCanvas.height - 60);
         userCtx.restore();
         mouthOpenFeedbackTimer--;
     }
 
     if (isLocked) return;
 
-    // Mouth Open Detection (Aah!)
+    // Mouth Open Detection (Sensitivity Tuned)
     const upperLip = landmarks[13];
     const lowerLip = landmarks[14];
     const mouthDist = Math.abs(upperLip.y - lowerLip.y);
-    const mouthOpen = mouthDist > 0.05; 
+    const mouthOpen = mouthDist > 0.06; 
 
+    // Head Tilt Detection (Rotation)
+    const leftEye = landmarks[33];
+    const rightEye = landmarks[263];
+    const angle = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x);
+    
     const nose = landmarks[1];
     rawHandX = (0.5 - nose.x) * 25; 
     rawHandZ = (nose.y - 0.5) * 25; 
 
+    if (currentBlock && !isLocked) {
+        currentBlock.rotation.y = angle * 2.5; 
+        shadowGuide.rotation.z = angle * 2.5;
+    }
+
     if (mouthOpen) {
         lockAndDrop();
     }
-    eyesWereOpen = eyesOpen;
 }
 
 function animate() {
