@@ -178,6 +178,7 @@ function initPhysics() {
     world.broadphase = new CANNON.NaiveBroadphase();
     world.solver.iterations = 10; // Optimized for performance
     world.allowSleep = true; // LAG KILLER: Sleep inactive blocks
+    physicsMaterial = new CANNON.Material('blockMaterial');
     const contactMaterial = new CANNON.ContactMaterial(physicsMaterial, physicsMaterial, {
         friction: 1.0, 
         restitution: 0.0,
