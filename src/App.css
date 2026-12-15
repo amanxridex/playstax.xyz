@@ -114,7 +114,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin-top: 32px;
+  margin-top: 24px;
   width: 100%;
   padding: 0 24px;
   z-index: 2;
@@ -130,7 +130,7 @@
 }
 
 .hero-balance {
-  margin-top: 15px;
+  margin-top: 12px;
   color: rgba(255, 255, 255, 0.78);
   font-size: 13.5px;
   font-weight: 400;
@@ -138,17 +138,25 @@
   letter-spacing: -0.005em;
 }
 
+.cta-group {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
 .cta-button {
-  margin-top: 38px;
-  width: 190px;
-  height: 64px;
+  width: 224px;
+  height: 52px;
   border-radius: 9999px;
   background: #ffffff;
   color: #0b0f17;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 9px;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -165,9 +173,9 @@
   transform: scale(0.97);
 }
 
-.cta-bolt {
-  width: 13px;
-  height: 16px;
+.cta-icon {
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
 }
 
