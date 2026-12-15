@@ -1,24 +1,8 @@
-import { useState } from 'react';
 import './App.css';
 import skyBg from './assets/sky-bg.jpg';
 import bubblesImg from './assets/bubbles.png';
-import navWithdraw from './assets/nav-withdraw.png';
-import navLeagues from './assets/nav-leagues.png';
-import navHome from './assets/nav-home.png';
-import navSupport from './assets/nav-support.png';
-import navBonuses from './assets/nav-bonuses.png';
-
-const NAV_ITEMS = [
-  { id: 'withdraw', label: 'Вывод', icon: navWithdraw, size: 'sm', outer: true },
-  { id: 'leagues', label: 'Лиги', icon: navLeagues, size: 'md', outer: false },
-  { id: 'home', label: 'Главная', icon: navHome, size: 'lg', outer: false },
-  { id: 'support', label: 'Поддержка', icon: navSupport, size: 'md', outer: false },
-  { id: 'bonuses', label: 'Бонусы', icon: navBonuses, size: 'sm', outer: true },
-];
 
 export function App() {
-  const [activeTab, setActiveTab] = useState('home');
-
   return (
     <main
       className="page-backdrop"
@@ -132,33 +116,11 @@ export function App() {
           </div>
         </div>
 
-        {/* Bottom Navigation */}
-        <nav className="bottom-nav" aria-label="Навигация">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`nav-item${isActive ? ' nav-item--active' : ''}${
-                  item.outer ? ' nav-item--outer' : ''
-                }`}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <span className={`nav-icon-wrap nav-icon-wrap--${item.size}`}>
-                  <img
-                    src={item.icon}
-                    alt=""
-                    className="nav-icon-img"
-                    draggable={false}
-                  />
-                </span>
-                <span className="nav-label">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+        {/* Bottom Brand Footer */}
+        <footer className="brand-footer">
+          <span className="brand-title">HANDOVER</span>
+          <span className="brand-sub">by playstax media</span>
+        </footer>
 
         {/* Home Indicator */}
         <div className="home-indicator" aria-hidden="true" />
