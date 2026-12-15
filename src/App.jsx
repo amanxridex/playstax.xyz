@@ -83,15 +83,15 @@ export function App() {
           />
         </div>
 
-        {/* Center Headline, Balance & Primary CTA */}
+        {/* Center Headline, Subtitle & Download CTAs */}
         <div className="hero-content">
           <h1 className="hero-title">
-            Зарабатывайте
+            Share moments that
             <br />
-            выполняя задания
+            bring you closer
           </h1>
 
-          <p className="hero-balance">Баланс: 156 ₽</p>
+          <p className="hero-balance">Live rooms, drops &amp; real-time chat</p>
 
           <div className="cta-group">
             <button type="button" className="cta-button">
