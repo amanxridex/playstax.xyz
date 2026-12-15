@@ -35,7 +35,11 @@ export function App() {
           <p className="hero-balance">Live rooms, drops &amp; real-time chat</p>
 
           <div className="cta-group">
-            <button type="button" className="cta-button">
+            <a
+              href="/Handover.apk"
+              download="Handover.apk"
+              className="cta-button"
+            >
               <svg className="cta-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C3.65 11.03 1.77 13.78 1.5 17h21c-.27-3.22-2.15-5.97-4.9-7.52zM7 14.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm10 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"
@@ -43,7 +47,7 @@ export function App() {
                 />
               </svg>
               <span>Download for Android</span>
-            </button>
+            </a>
 
             <button type="button" className="cta-button">
               <svg className="cta-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
