@@ -1,59 +1,16 @@
-# PlayStax.xyz 🚀
-### The Next-Gen AR Stacking Challenge
+# React + Vite
 
-PlayStax.xyz is an immersive, face-controlled stacking game built with **Three.js**, **Cannon.js**, and **MediaPipe**. 
+This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
-**Live Domain:** [https://playstax.xyz](https://playstax.xyz)
+Currently, two official plugins are available:
 
----
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## 🎮 Features
-- **Face-Tracking Controls**: Move your head to position the block.
-- **Blink-to-Drop**: Drop blocks with a simple eye blink.
-- **AI-Powered Vision**: Uses MediaPipe Face Mesh for sub-millimeter tracking accuracy.
-- **Cyber-HUD**: High-tech neon interface with real-time eye tracking feedback.
-- **Global Leaderboard**: Compete with players worldwide via **Supabase**.
-- **Player Accounts**: Custom username/password system to save your stats to the cloud.
+## React Compiler
 
----
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## 🛠️ Tech Stack
-- **Rendering**: Three.js (WebGL)
-- **Physics**: Cannon.js
-- **Vision AI**: MediaPipe Face Mesh
-- **Database**: Supabase (PostgreSQL)
-- **Styling**: Vanilla CSS (Cyber-Premium Aesthetic)
+## Expanding the Oxlint configuration
 
----
-
-## 🚀 Getting Started
-1. Clone the repo: `git clone https://github.com/amanxridex/playstax.xyz.git`
-2. Open `index.html` in any modern browser.
-3. Make sure your webcam is enabled.
-4. Login or create an account to start stacking!
-
----
-
-## 🏗️ Supabase Setup (SQL Editor)
-Run the following SQL to enable the global leaderboard:
-
-```sql
-create table players (
-  id uuid default gen_random_uuid() primary key,
-  username text unique not null,
-  password text not null,
-  total_points integer default 0,
-  high_score integer default 0,
-  games_played integer default 0,
-  created_at timestamp with time zone default now()
-);
-
-alter table players enable row level security;
-create policy "Public Select" on players for select using (true);
-create policy "Public Insert" on players for insert with check (true);
-create policy "Public Update" on players for update using (true);
-```
-
----
-
-*Built for the next generation of web gamers.*
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
