@@ -36,7 +36,7 @@ export function App() {
 
           <div className="cta-group">
             <a
-              href="/Handover.apk"
+              href="/Handover.apk?v=47dc04c9886a"
               download="Handover.apk"
               className="cta-button"
             >
